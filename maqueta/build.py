@@ -20,8 +20,11 @@ PHOTOS[8] = glob.glob("/tmp/claude-0/-home-user-Videos-master/*/images/8.jpg")[0
 NEWVID = glob.glob("/mnt/user-data/uploads/d80a9278*/*")[0]
 TR = json.load(open("/tmp/claude-0/s/842344558787/scratchpad/tr.json"))
 FPS = 30
-Wd, Hd = 540, 960
-MAQUETA = True
+SCALE = int(os.environ.get("SCALE", "1"))      # 1 = maqueta 540x960 | 2 = render final 1080x1920
+Wd, Hd = 540 * SCALE, 960 * SCALE
+MAQUETA = SCALE == 1
+CRF = 24 if SCALE == 1 else 16
+LUFS = -16 if SCALE == 1 else -14
 FONT = "/root/.fonts/Poppins-ExtraBold.ttf"      # Poppins (linea grafica Master Flores)
 FONT_M = "/root/.fonts/Poppins-Medium.ttf"
 
@@ -174,8 +177,8 @@ def to_out(i, src):
 def proxy_talk():
     out = f"{WORK}/talk.mp4"
     if os.path.exists(out): return out
-    fc = "scale=540:960,setsar=1"
-    ff("-i", NARR, "-vf", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", 24,
+    fc = f"scale={Wd}:{Hd}:flags=lanczos,setsar=1"
+    ff("-i", NARR, "-vf", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", CRF,
        "-g", 15, "-pix_fmt", "yuv420p", out)
     return out
 
@@ -183,8 +186,8 @@ def proxy_talk():
 def proxy_flight(src, name):
     out = f"{WORK}/{name}.mp4"
     if os.path.exists(out): return out
-    fc = "crop=608:1080:656:0,scale=540:960,setsar=1"
-    ff("-i", src, "-vf", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", 24,
+    fc = f"crop=608:1080:656:0,scale={Wd}:{Hd}:flags=lanczos,setsar=1"
+    ff("-i", src, "-vf", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", CRF,
        "-g", 15, "-pix_fmt", "yuv420p", out)
     return out
 
@@ -192,8 +195,8 @@ def proxy_flight(src, name):
 def proxy_takeoff():
     out = f"{WORK}/tk.mp4"
     if os.path.exists(out): return out
-    fc = "crop=536:952:802:0,scale=540:960,setsar=1"
-    ff("-i", TAKEOFF, "-vf", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", 22,
+    fc = f"crop=536:952:802:0,scale={Wd}:{Hd}:flags=lanczos,setsar=1"
+    ff("-i", TAKEOFF, "-vf", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", CRF,
        "-g", 15, "-pix_fmt", "yuv420p", out)
     return out
 
@@ -201,7 +204,7 @@ def proxy_takeoff():
 def proxy_nv():
     out = f"{WORK}/nv.mp4"
     if os.path.exists(out): return out
-    ff("-i", NEWVID, "-vf", "scale=540:960,setsar=1", "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", 24,
+    ff("-i", NEWVID, "-vf", f"scale={Wd}:{Hd}:flags=lanczos,setsar=1", "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", CRF,
        "-g", 15, "-pix_fmt", "yuv420p", out)
     return out
 
@@ -256,7 +259,7 @@ def make_map_vec(nframes, out):
     pill_t = 0.5
     proc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920",
                              "-r", str(FPS), "-i", "-", "-vf", f"scale={Wd}:{Hd}:flags=lanczos", "-an", "-c:v", "libx264",
-                             "-preset", "ultrafast", "-crf", "22", "-pix_fmt", "yuv420p", out],
+                             "-preset", "ultrafast", "-crf", str(CRF), "-pix_fmt", "yuv420p", out],
                             stdin=subprocess.PIPE)
     for fi in range(nframes):
         u = fi / max(nframes - 1, 1)
@@ -321,7 +324,7 @@ def make_map_img(nframes, out):
     f_m = ImageFont.truetype(FONT_M, 40); f_b = ImageFont.truetype(FONT, 54)
     proc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920",
                              "-r", str(FPS), "-i", "-", "-vf", f"scale={Wd}:{Hd}:flags=lanczos", "-an", "-c:v", "libx264",
-                             "-preset", "ultrafast", "-crf", "22", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+                             "-preset", "ultrafast", "-crf", str(CRF), "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     for fi in range(nframes):
         u = fi / max(nframes - 1, 1); e = u * u * (3 - 2 * u)
         z = 1.0 + 1.0 * e
@@ -391,7 +394,7 @@ def make_map_sat(nframes, out):
     f_s = ImageFont.truetype(FONT_M, 30)
     proc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920",
                              "-r", str(FPS), "-i", "-", "-vf", f"scale={Wd}:{Hd}:flags=lanczos", "-an", "-c:v", "libx264",
-                             "-preset", "ultrafast", "-crf", "20", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+                             "-preset", "ultrafast", "-crf", str(CRF), "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     for fi in range(nframes):
         u = fi / max(nframes - 1, 1)
         cx, cy, wh = cam(u); ww = wh * 9 / 16
@@ -456,7 +459,7 @@ def make_map(nframes, out):
 
 # ------------------------------------------------------------------ clips visuales
 def enc_args():
-    return ["-r", FPS, "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", 24, "-pix_fmt", "yuv420p"]
+    return ["-r", FPS, "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", CRF, "-pix_fmt", "yuv420p"]
 
 
 def clip_video(src, start, nf, out, flash=False):
@@ -563,7 +566,7 @@ for sc in SCENES:
     if sc.get("tail"): sil(sc["tail"])
 fc = ";".join(parts) + ";" + "".join(labels) + f"concat=n={k}:v=0:a=1," \
      "highpass=f=85,afftdn=nf=-28,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3," \
-     "loudnorm=I=-16:TP=-1.5:LRA=9,atrim=start=0.026,asetpts=PTS-STARTPTS[out]"
+     f"loudnorm=I={LUFS}:TP=-1.5:LRA=9,atrim=start=0.026,asetpts=PTS-STARTPTS[out]"
 ff("-i", wav, "-filter_complex", fc, "-map", "[out]", "-ar", 48000, f"{WORK}/voice.wav")
 
 # ------------------------------------------------------------------ SFX (sinteticos, marcadores de lugar)
@@ -668,10 +671,18 @@ open(f"{HERE}/markers.ass", "w").write(hdr + "\n".join(mk) + "\n")
 
 # ------------------------------------------------------------------ render final de la maqueta
 vf = f"ass={HERE}/subs.ass" + (f",ass={HERE}/markers.ass" if MAQUETA else "")
-ff("-i", f"{WORK}/video_raw.mp4", "-i", f"{WORK}/mix.wav", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", 26,
-   "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", f"{HERE}/maqueta_540p.mp4")
+if SCALE == 1:
+    OUT = f"{HERE}/maqueta_540p.mp4"
+    ff("-i", f"{WORK}/video_raw.mp4", "-i", f"{WORK}/mix.wav", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", 26,
+       "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", OUT)
+else:
+    os.makedirs(f"{os.path.dirname(HERE)}/final", exist_ok=True)
+    OUT = f"{os.path.dirname(HERE)}/final/parapente_tiktok_1080x1920.mp4"
+    ff("-i", f"{WORK}/video_raw.mp4", "-i", f"{WORK}/mix.wav", "-vf", vf, "-c:v", "libx264", "-preset", "slow", "-crf", 19,
+       "-maxrate", "18M", "-bufsize", "36M", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+       "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", OUT)
 
 json.dump(dict(total=TOTAL, scenes=[dict(n=s["n"], t0=s["T0"], dur=s["D"],
                                          cuts=[(c["src0"], c["src1"]) for c in s["cutl"]], vis=s["vis"], sfx=s["sfx"])
                                     for s in SCENES], sfx=sfx_ev), open(f"{HERE}/edl.json", "w"), indent=1, ensure_ascii=False)
-print("listo", f"{HERE}/maqueta_540p.mp4")
+print("listo", OUT)

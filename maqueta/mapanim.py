@@ -95,8 +95,8 @@ def make_map_sat(nframes, out, preview=None):
     proc = None
     if out:
         proc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                                 "-r", "30", "-i", "-", "-vf", "scale=540:960:flags=lanczos", "-an", "-c:v", "libx264",
-                                 "-preset", "ultrafast", "-crf", "20", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+                                 "-r", "30", "-i", "-", "-vf", f"scale={int(os.environ.get('SCALE','1'))*540}:{int(os.environ.get('SCALE','1'))*960}:flags=lanczos", "-an", "-c:v", "libx264",
+                                 "-preset", "ultrafast", "-crf", "16" if os.environ.get("SCALE","1")=="2" else "20", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     frames = []
     idxs = range(nframes) if preview is None else [int(p * (nframes - 1)) for p in preview]
     for fi in idxs:
