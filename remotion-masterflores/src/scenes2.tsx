@@ -10,10 +10,12 @@ export const SQ:React.FC=()=>{const f=useCurrentFrame();return <div style={{posi
   <Svg><Ring x={540} y={900} r={230} frame={f}/><Brain x={540} y={900} s={1.7} frame={f}/>{ground(1250)}<Blob x={540} y={1130} s={1.3} mood="wow" look={Math.sin(f/20)}/></Svg>
   <Title text="¿TU CEREBRO DECIDE ANTES QUE TÚ?" y={470} size={78} hi={['CEREBRO']}/>
 </div>;};
-export const SHand:React.FC=()=>{const f=useCurrentFrame();const a=.55+.45*Math.sin(f/4);return <div style={{position:'absolute',inset:0}}>
+export const SHand:React.FC=()=>{const f=useCurrentFrame();const a=.55+.45*Math.sin(f/4);const c0=Math.round((7.15-5.56)*30);const cd=f>=c0?3-Math.floor((f-c0)/20):0;return <div style={{position:'absolute',inset:0}}>
   <Svg>{ground(1250)}<Ring x={540} y={880} r={150} frame={f} color={C.blue}/><Blob x={540} y={1090} s={2.3} arm={a}/>
+  {cd>0&&cd<=3&&<g><circle cx={540} cy={560} r={120} fill="#fff" stroke={C.navy} strokeWidth={10}/><text x={540} y={620} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={170} fill={C.blue}>{cd}</text></g>}
   {[0,1,2].map(i=>{const p=((f/22)+i/3)%1;return <path key={i} d={`M ${700+p*70} ${700-p*30} q 40 -20 50 -60`} stroke={C.mint} strokeWidth={14} fill="none" strokeLinecap="round" opacity={1-p}/>;})}</Svg>
   
+  <Chip x={540} y={1330} text="¡muévela tú!" delay={c0} size={52}/>
 </div>;};
 export const SWho:React.FC=()=>{const f=useCurrentFrame();const q=1+.07*Math.sin(f/4);return <div style={{position:'absolute',inset:0}}>
   <Svg>{ground(1250)}<g transform={`translate(540 860) scale(${q})`}><text textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={520} fill={C.mint} stroke={C.navy} strokeWidth={10} paintOrder="stroke" y={170}>?</text></g>
