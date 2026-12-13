@@ -16,6 +16,8 @@ FL1 = glob.glob(f"{UP}/25500bd5*/*")[0]
 FL2 = glob.glob(f"{UP}/2efc16b8*/*")[0]
 TAKEOFF = glob.glob("/root/.claude/uploads/*/*clip_despegue.mp4")[0]
 PHOTOS = {i: glob.glob(f"/tmp/claude-0/-home-user-Videos-master/*/images/{i}.jpg")[0] for i in range(1, 7)}
+PHOTOS[8] = glob.glob("/tmp/claude-0/-home-user-Videos-master/*/images/8.jpg")[0]
+NEWVID = glob.glob("/mnt/user-data/uploads/d80a9278*/*")[0]
 TR = json.load(open("/tmp/claude-0/s/842344558787/scratchpad/tr.json"))
 FPS = 30
 Wd, Hd = 540, 960
@@ -53,11 +55,11 @@ def wfind(t):
 SCENES = [
     dict(n="Gancho", cuts=[(4.42, 7.16)], vis=[("tk", 13.1, 1.5), ("talk", 0, None)],
          sfx=[("hit", 0.0), ("whoosh", 1.35)]),
-    dict(n="Mapa", cuts=[(10.34, 13.84)], vis=[("map", 0, None)],
-         sfx=[("whoosh", -0.12), ("tick", 0.45), ("tick", "end-0.5")]),
+    dict(n="Mapa", cuts=[(10.34, 13.84)], lead=1.0, tail=1.2, vis=[("map", 0, None)],
+         sfx=[("whoosh", -0.12), ("tick", 1.0), ("hit", 4.45)]),
     dict(n="Nublado/espera", cuts=[(17.84, 21.7), (25.12, 29.74)],
-         vis=[("talk", 0, 1.6), ("photo", 2, 2.6), ("talk", 0, None)],
-         sfx=[("whoosh", 1.55), ("click", 1.6), ("whoosh", 4.15)]),
+         vis=[("nv", 20.0, 4.0), ("photo", 8, 3.0), ("talk", 0, None)],
+         sfx=[("whoosh", 3.95), ("click", 4.0), ("whoosh", 6.95)]),
     dict(n="Miedo a las alturas", cuts=[(35.68, 41.64)], vis=[("talk", 0, None)], sfx=[]),
     dict(n="Corrida al vacio", cuts=[(51.66, 55.48), (58.3, 65.22)],
          vis=[("tk", 5.0, None)],
@@ -79,13 +81,13 @@ SCENES = [
          vis=[("talk", 0, None)], sfx=[]),
 ]
 WIND = [(5, 7), (10, 10)]  # (escena inicial, final) -> cama de viento (indices)
-PAD_IN, PAD_OUT = 0.06, 0.10
+PAD_IN, PAD_OUT = 0.10, 0.16       # cada corte deja ~0.26 s de respiro (ni de golpe ni silencio largo)
 
 # ------------------------------------------------------------------ cortes
 t = 0.0
-GAP = 0.40
+GAP = 0.60          # solo se recortan pausas > 0.6 s; las menores se respetan tal cual
 def est_end(w):
-    return min(w["e"], w["s"] + 0.35 + 0.06 * len(w["t"]))
+    return min(w["e"], w["s"] + 0.45 + 0.07 * len(w["t"]))
 def split_gaps(a, b):
     ia, ib = wfind(a), wfind(b)
     out, start = [], ia
@@ -98,17 +100,18 @@ for sc in SCENES:
     sc["cuts"] = [r for (a, b) in sc["cuts"] for r in split_gaps(a, b)]
 for sc in SCENES:
     cuts = []
-    tt = 0.0
+    tt = float(sc.get("lead", 0))
     for a, b in sc["cuts"]:
         ia, ib = wfind(a), wfind(b)
         wa, wb = WORDS[ia], WORDS[ib]
         src0 = wa["s"] - PAD_IN
-        endw = min(wb["e"], wb["s"] + 0.35 + 0.06 * len(wb["t"]))
+        endw = est_end(wb)
         nxt = WORDS[ib + 1]["s"] - 0.03 if ib + 1 < len(WORDS) else 1e9
         src1 = min(endw + PAD_OUT, max(nxt, endw + 0.02))
         d = src1 - src0
         cuts.append(dict(src0=src0, src1=src1, d=d, t0=tt, ia=ia, ib=ib))
         tt += d
+    tt += float(sc.get("tail", 0))
     sc["cutl"], sc["D"], sc["T0"] = cuts, tt, t
     t += tt
 TOTAL = t
@@ -157,15 +160,23 @@ def proxy_takeoff():
     return out
 
 
+def proxy_nv():
+    out = f"{WORK}/nv.mp4"
+    if os.path.exists(out): return out
+    ff("-i", NEWVID, "-vf", "scale=540:960,setsar=1", "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", 24,
+       "-g", 15, "-pix_fmt", "yuv420p", out)
+    return out
+
+
 def sh(c):
     return subprocess.Popen(c)
 
 
 import concurrent.futures as cf
 with cf.ThreadPoolExecutor(3) as ex:
-    fs = [ex.submit(proxy_talk), ex.submit(proxy_flight, FL1, "f1"), ex.submit(proxy_flight, FL2, "f2"), ex.submit(proxy_takeoff)]
-    PT, P1, P2, PTK = [f.result() for f in fs]
-PF = {"f1": P1, "f2": P2, "tk": PTK}
+    fs = [ex.submit(proxy_talk), ex.submit(proxy_flight, FL1, "f1"), ex.submit(proxy_flight, FL2, "f2"), ex.submit(proxy_takeoff), ex.submit(proxy_nv)]
+    PT, P1, P2, PTK, PNV = [f.result() for f in fs]
+PF = {"f1": P1, "f2": P2, "tk": PTK, "nv": PNV}
 
 # ------------------------------------------------------------------ mapa animado
 FB = lambda s: ImageFont.truetype(FONT, s)
@@ -297,7 +308,108 @@ def make_map_img(nframes, out):
     proc.stdin.close(); proc.wait()
 
 
+SAT_IMG = os.path.join(HERE, "assets", "mapa_satelital.png")
+
+
+def make_map_sat(nframes, out):
+    """Vuelo cinematografico sobre la captura satelital: Medellin -> San Felix (pin)."""
+    from PIL import ImageEnhance
+    import cv2
+    bgr = cv2.cvtColor(np.array(Image.open(SAT_IMG).convert("RGB")), cv2.COLOR_RGB2BGR)
+    mask = np.zeros(bgr.shape[:2], np.uint8)
+    cv2.circle(mask, (1155, 511), 27, 255, -1)                      # quitar el marcador rojo de Google
+    bgr = cv2.inpaint(bgr, mask, 7, cv2.INPAINT_TELEA)
+    src = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+    SW, SH = src.size
+    PY0, PY1 = 235, 1030                         # zona limpia (sin botones ni logo de Google)
+    M = (1190.0, 650.0)                          # Medellin
+    P = (1155.0, 511.0)                          # pin San Felix
+    route = [M, (1204, 612), (1214, 574), (1224, 542), (1200, 526), (1172, 516), P]
+    # polilinea suave (Catmull-Rom)
+    def cr(p0, p1, p2, p3, t):
+        return tuple(0.5 * ((2 * p1[i]) + (-p0[i] + p2[i]) * t + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * t * t
+                            + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * t ** 3) for i in (0, 1))
+    ext = [route[0]] + route + [route[-1]]
+    path = []
+    for i in range(1, len(ext) - 2):
+        for j in range(24):
+            path.append(cr(ext[i - 1], ext[i], ext[i + 1], ext[i + 2], j / 24))
+    path.append(P)
+    K = [(0.00, 1190, 632, 795), (0.30, 1195, 600, 640), (0.72, 1176, 545, 450), (1.00, 1157, 526, 360)]
+    sm = lambda x: x * x * (3 - 2 * x)
+
+    def cam(u):
+        for a, b in zip(K, K[1:]):
+            if a[0] <= u <= b[0]:
+                e = sm((u - a[0]) / (b[0] - a[0]))
+                return tuple(a[i] + (b[i] - a[i]) * e for i in (1, 2, 3))
+        return K[-1][1:]
+    # vineta
+    yy, xx = np.mgrid[0:1920, 0:1080].astype(np.float32)
+    r = np.sqrt(((xx - 540) / 540) ** 2 + ((yy - 960) / 960) ** 2)
+    va = np.clip((r - 0.55) / 0.75, 0, 1) ** 1.6 * 175
+    vig = Image.fromarray(np.dstack([np.zeros((1920, 1080, 3), np.uint8), va.astype(np.uint8)]), "RGBA")
+    f_h = ImageFont.truetype(FONT_M, 34); f_b = ImageFont.truetype(FONT, 78); f_m = ImageFont.truetype(FONT_M, 40)
+    f_s = ImageFont.truetype(FONT_M, 30)
+    proc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920",
+                             "-r", str(FPS), "-i", "-", "-vf", f"scale={Wd}:{Hd}:flags=lanczos", "-an", "-c:v", "libx264",
+                             "-preset", "ultrafast", "-crf", "20", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    for fi in range(nframes):
+        u = fi / max(nframes - 1, 1)
+        cx, cy, wh = cam(u); ww = wh * 9 / 16
+        cx = min(max(cx, ww / 2), SW - ww / 2); cy = min(max(cy, PY0 + wh / 2), PY1 - wh / 2)
+        box = (cx - ww / 2, cy - wh / 2, cx + ww / 2, cy + wh / 2)
+        im = src.crop(tuple(int(round(v)) for v in box)).resize((1080, 1920), Image.BICUBIC)
+        im = im.filter(ImageFilter.UnsharpMask(radius=3, percent=70, threshold=2))
+        im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(0.92)).enhance(1.14)
+        im = Image.blend(im, Image.new("RGB", im.size, (4, 30, 70)), 0.10).convert("RGBA")
+        im = Image.alpha_composite(im, vig)
+        proj = lambda p: ((p[0] - box[0]) / ww * 1080, (p[1] - box[1]) / wh * 1920)
+        d = ImageDraw.Draw(im, "RGBA")
+        # HUD superior
+        ha = int(255 * min(1, max(0, (u - 0.04) / 0.12)))
+        if ha:
+            d.text((72, 176), "MEDELLÍN  —  SAN FÉLIX", font=f_h, fill=(255, 255, 255, ha))
+            d.line([(72, 232), (72 + 330 * min(1, u * 5), 232)], fill=(255, 255, 255, int(ha * .8)), width=3)
+            ka = int(255 * min(1, max(0, (u - 0.30) / 0.15)))
+            if ka: d.text((72, 250), "≈ 10 km · ≈ 1 h en carro", font=f_s, fill=(255, 255, 255, int(ka * .85)))
+        # Medellin
+        mx, my = proj(M)
+        ma = int(255 * min(1, max(0, (u - 0.06) / 0.10)))
+        rr = 22 + 10 * math.sin(fi / 5)
+        d.ellipse((mx - rr, my - rr, mx + rr, my + rr), outline=(255, 255, 255, int(ma * .6)), width=4)
+        d.ellipse((mx - 10, my - 10, mx + 10, my + 10), fill=(255, 255, 255, ma))
+        # ruta
+        p = sm(min(1, max(0, (u - 0.18) / 0.54)))
+        n = int(len(path) * p)
+        if n > 1:
+            pts = [proj(q) for q in path[:n + 1]]
+            d.line(pts, fill=(255, 255, 255, 55), width=18, joint="curve")
+            d.line(pts, fill=(255, 255, 255, 255), width=5, joint="curve")
+            hx, hy = pts[-1]
+            d.ellipse((hx - 14, hy - 14, hx + 14, hy + 14), fill=(255, 255, 255, 255))
+            d.ellipse((hx - 34, hy - 34, hx + 34, hy + 34), outline=(255, 255, 255, 120), width=3)
+        # pin San Felix
+        if u > 0.70:
+            k_ = min(1, (u - 0.70) / 0.12)
+            ox, oy = proj(P)
+            bounce = abs(math.sin(k_ * 3.1416 * 1.5)) * (1 - k_) * 120
+            ph_ = ((fi) % 36) / 36
+            d.ellipse((ox - 40 - 90 * ph_, oy - 40 - 90 * ph_, ox + 40 + 90 * ph_, oy + 40 + 90 * ph_),
+                      outline=(255, 255, 255, int(200 * (1 - ph_))), width=4)
+            d.ellipse((ox - 18, oy - 18 - bounce, ox + 18, oy + 18 - bounce), fill=(32, 225, 158, 255),
+                      outline=(255, 255, 255, 255), width=5)
+            la = int(255 * min(1, max(0, (u - 0.80) / 0.14)))
+            if la:
+                d.text((72, 1010), "SAN FÉLIX", font=f_b, fill=(255, 255, 255, la))
+                d.text((76, 1108), "Bello · Antioquia", font=f_m, fill=(255, 255, 255, int(la * .85)))
+                d.text((76, 1160), "6.333° N  75.607° O", font=f_s, fill=(255, 255, 255, int(la * .6)))
+        proc.stdin.write(im.convert("RGB").tobytes())
+    proc.stdin.close(); proc.wait()
+
+
 def make_map(nframes, out):
+    if os.path.exists(SAT_IMG): return make_map_sat(nframes, out)
     (make_map_img if os.path.exists(MAP_IMG) else make_map_vec)(nframes, out)
 
 
@@ -318,7 +430,7 @@ def clip_photo(n, nf, out):
     ff("-i", PHOTOS[n], "-vf", vf, "-frames:v", nf, *enc_args(), out)
 
 
-DOWN = [(18, 22), (29, 30), (36, 38), (149, 151), (185, 188), (206, 215)]   # segundos fuente: lees mirando abajo
+DOWN = [(17.8, 23.0), (205.3, 214.9)]   # segundos fuente: lees mirando abajo
 FILL = [("f1", 8), ("photo", 2), ("f2", 12), ("f1", 30), ("photo", 5), ("f2", 44), ("f1", 62), ("photo", 1),
         ("f2", 20), ("f1", 74), ("photo", 3), ("f2", 36)]
 fill_i = 0
@@ -339,7 +451,7 @@ for i, sc in enumerate(SCENES):
     for (kind, p, a, b) in items:
         if b <= a: continue
         ta, tb = sc["T0"] + a / FPS, sc["T0"] + b / FPS
-        label = f"E{i+1} {sc['n']} · " + {"talk": "TÚ A CÁMARA", "f1": f"VUELO 1 @{p}s", "f2": f"VUELO 2 @{p}s", "tk": f"DESPEGUE @{p}s",
+        label = f"E{i+1} {sc['n']} · " + {"talk": "TÚ A CÁMARA", "f1": f"VUELO 1 @{p}s", "f2": f"VUELO 2 @{p}s", "tk": f"DESPEGUE @{p}s", "nv": f"VIDEO NUEVO @{p}s",
                                           "photo": f"FOTO {p}", "map": "MAPA ANIMADO"}[kind]
         if kind != "talk":
             MARK.append([ta, tb, label])
@@ -374,7 +486,7 @@ for i, sc in enumerate(SCENES):
                         MARK.append([t_a, t_b, label])
                     pieces.append(out)
                 f = f_cut_end
-        elif kind in ("f1", "f2", "tk"):
+        elif kind in ("f1", "f2", "tk", "nv"):
             out = f"{WORK}/p_{len(pieces):03d}.mp4"
             clip_video(PF[kind], p, b - a, out, flash=(a > 0))
             pieces.append(out)
@@ -401,11 +513,17 @@ if not os.path.exists(wav):
     ff("-i", NARR, "-vn", "-ac", 1, "-ar", 48000, wav)
 parts, labels = [], []
 k = 0
+def sil(d):
+    global k
+    parts.append(f"anullsrc=r=48000:cl=mono,atrim=duration={d:.3f},asetpts=PTS-STARTPTS[v{k}]")
+    labels.append(f"[v{k}]"); k += 1
 for sc in SCENES:
+    if sc.get("lead"): sil(sc["lead"])
     for c in sc["cutl"]:
         parts.append(f"[0:a]atrim=start={c['src0']:.3f}:end={c['src1']:.3f},asetpts=PTS-STARTPTS,"
                      f"afade=t=in:d=0.012,afade=t=out:st={c['d']-0.025:.3f}:d=0.025[v{k}]")
         labels.append(f"[v{k}]"); k += 1
+    if sc.get("tail"): sil(sc["tail"])
 fc = ";".join(parts) + ";" + "".join(labels) + f"concat=n={k}:v=0:a=1," \
      "highpass=f=85,afftdn=nf=-28,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3," \
      "loudnorm=I=-16:TP=-1.5:LRA=9[out]"
