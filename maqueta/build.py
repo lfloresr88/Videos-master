@@ -19,7 +19,8 @@ TR = json.load(open("/tmp/claude-0/s/842344558787/scratchpad/tr.json"))
 FPS = 30
 Wd, Hd = 540, 960
 MAQUETA = True
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT = "/root/.fonts/Poppins-ExtraBold.ttf"      # Poppins (linea grafica Master Flores)
+FONT_M = "/root/.fonts/Poppins-Medium.ttf"
 
 
 def run(cmd, **kw):
@@ -119,7 +120,7 @@ def to_out(i, src):
 def proxy_talk():
     out = f"{WORK}/talk.mp4"
     if os.path.exists(out): return out
-    fc = ("[0:v]split[a][b];[a]crop=608:1080:596:0,scale=540:960,gblur=sigma=18,eq=brightness=-0.18[bg];"
+    fc = ("[0:v]split[a][b];[a]crop=608:1080:596:0,scale=540:960,gblur=sigma=18,eq=brightness=-0.12,lutrgb=r='val*0.10+6':g='val*0.38+30':b='val*0.85+85'[bg];"
           "[b]crop=864:1080:468:0,scale=540:675[fg];[bg][fg]overlay=0:90,setsar=1")
     ff("-i", NARR, "-filter_complex", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", 24,
        "-g", 15, "-pix_fmt", "yuv420p", out)
@@ -129,7 +130,7 @@ def proxy_talk():
 def proxy_flight(src, name):
     out = f"{WORK}/{name}.mp4"
     if os.path.exists(out): return out
-    fc = ("[0:v]split[a][b];[a]crop=608:1080:656:0,scale=540:960,gblur=sigma=18,eq=brightness=-0.18[bg];"
+    fc = ("[0:v]split[a][b];[a]crop=608:1080:656:0,scale=540:960,gblur=sigma=18,eq=brightness=-0.12,lutrgb=r='val*0.10+6':g='val*0.38+30':b='val*0.85+85'[bg];"
           "[b]crop=864:1080:528:0,scale=540:675[fg];[bg][fg]overlay=0:142,setsar=1")
     ff("-i", src, "-filter_complex", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", 24,
        "-g", 15, "-pix_fmt", "yuv420p", out)
@@ -165,10 +166,16 @@ def map_bg():
     valley = np.exp(-dist ** 2)
     base = np.zeros((H, Wd_, 3), np.float32)
     g = (y / H)[..., None]
-    base[:] = np.array([14, 38, 46]) * (1 - g) + np.array([10, 26, 36]) * g
-    base += valley[..., None] * np.array([18, 30, 22])
-    base += line[..., None] * np.array([40, 78, 70]) * 0.55
-    return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
+    base[:] = np.array([12, 65, 203]) * (1 - g) + np.array([5, 57, 140]) * g
+    base += valley[..., None] * np.array([6, 60, 40])
+    base += line[..., None] * np.array([70, 130, 240]) * 0.40
+    im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).convert("RGBA")
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+    od.ellipse((-380, -380, 420, 420), fill=(25, 78, 142, 200))          # curva azul oscuro, esquina sup. izq.
+    od.ellipse((700, 1500, 1500, 2300), fill=(25, 78, 142, 200))         # esquina inf. der.
+    od.ellipse((780, -300, 1380, 300), fill=(32, 225, 158, 230))         # acento verde #20E19E
+    im = Image.alpha_composite(im, ov).convert("RGB")
+    return im
 
 
 def bez(p0, p1, p2, t):
@@ -190,7 +197,7 @@ def make_map(nframes, out):
         d = ImageDraw.Draw(im, "RGBA")
         # titulo
         a_t = min(1, u * 6)
-        d.text((60, 120), "ANTIOQUIA · COLOMBIA", font=FB(40), fill=(255, 255, 255, int(150 * a_t)))
+        d.text((60, 420), "ANTIOQUIA · COLOMBIA", font=ImageFont.truetype(FONT_M, 38), fill=(255, 255, 255, int(200 * a_t)))
         # Medellin
         a_m = min(1, u * 5)
         d.ellipse((M[0] - 22, M[1] - 22, M[0] + 22, M[1] + 22), fill=(255, 255, 255, int(255 * a_m)))
@@ -202,29 +209,29 @@ def make_map(nframes, out):
         n = int(80 * pr)
         pts = [bez(M, C, P, k / 80) for k in range(n + 1)]
         if len(pts) > 1:
-            d.line(pts, fill=(255, 190, 40, 70), width=26, joint="curve")
-            d.line(pts, fill=(255, 205, 60, 255), width=10, joint="curve")
+            d.line(pts, fill=(39, 252, 170, 70), width=26, joint="curve")
+            d.line(pts, fill=(39, 252, 170, 255), width=10, joint="curve")
             d.ellipse((pts[-1][0] - 17, pts[-1][1] - 17, pts[-1][0] + 17, pts[-1][1] + 17), fill=(255, 255, 255, 255))
         # pill ~1 h
         if pr > pill_t:
             q = bez(M, C, P, pill_t)
             al = int(255 * min(1, (pr - pill_t) * 6))
-            d.rounded_rectangle((q[0] + 40, q[1] - 40, q[0] + 250, q[1] + 36), 38, fill=(15, 25, 30, int(0.85 * al)),
-                                outline=(255, 205, 60, al), width=4)
+            d.rounded_rectangle((q[0] + 40, q[1] - 40, q[0] + 250, q[1] + 36), 38, fill=(25, 78, 142, int(0.95 * al)),
+                                outline=(39, 252, 170, al), width=4)
             d.text((q[0] + 64, q[1] - 26), "≈ 1 hora", font=FB(42), fill=(255, 255, 255, al))
         # San Felix: pin + parapente
         if u > 0.74:
             k = min(1, (u - 0.74) / 0.12)
             bounce = abs(math.sin(k * 3.1416 * 1.5)) * (1 - k) * 90
             py = P[1] - bounce
-            d.polygon([(P[0] - 24, py - 52), (P[0] + 24, py - 52), (P[0], py)], fill=(235, 70, 60, 255))
-            d.ellipse((P[0] - 36, py - 100, P[0] + 36, py - 28), fill=(235, 70, 60, 255))
+            d.polygon([(P[0] - 24, py - 52), (P[0] + 24, py - 52), (P[0], py)], fill=(32, 225, 158, 255))
+            d.ellipse((P[0] - 36, py - 100, P[0] + 36, py - 28), fill=(32, 225, 158, 255))
             d.ellipse((P[0] - 14, py - 78, P[0] + 14, py - 50), fill=(255, 255, 255, 255))
             if k >= 1:
                 al = int(255 * min(1, (u - 0.86) * 8))
                 d.text((P[0] - 150, P[1] + 38), "SAN FÉLIX", font=FB(56), fill=(255, 255, 255, al))
                 cx, cy = P[0] + 40, P[1] - 250 + math.sin(fi / 6) * 8
-                d.pieslice((cx - 110, cy - 70, cx + 110, cy + 70), 180, 360, fill=(255, 110, 40, al))
+                d.pieslice((cx - 110, cy - 70, cx + 110, cy + 70), 180, 360, fill=(39, 252, 170, al))
                 d.line([(cx - 105, cy), (cx, cy + 100), (cx + 105, cy)], fill=(255, 255, 255, int(al * 0.6)), width=3)
                 d.ellipse((cx - 9, cy + 96, cx + 9, cy + 114), fill=(255, 255, 255, al))
         proc.stdin.write(im.convert("RGB").tobytes())
@@ -365,8 +372,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Sub,DejaVu Sans,38,&H0000E6FF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,2,24,24,150,1
-Style: Mk,DejaVu Sans,15,&H0000E6FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,3,2,0,7,8,8,10,1
+Style: Sub,Poppins ExtraBold,34,&H00AAFC27,&H00FFFFFF,&H00673905,&H80000000,0,0,0,0,100,100,0,0,1,5,1,2,24,24,150,1
+Style: Mk,Poppins Medium,14,&H00AAFC27,&H00FFFFFF,&H008E4E19,&HB0000000,0,0,0,0,100,100,0,0,3,2,0,7,8,8,10,1
 
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
