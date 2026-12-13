@@ -321,7 +321,11 @@ def styleD(t,frame,ws,S):
     def comp(tt,idx):
         t0,k=T[idx];lt=tt-t0
         lay=Image.new("RGBA",(540,960),(0,0,0,0));dl=ImageDraw.Draw(lay,"RGBA");dl._image=lay
-        anim1.SCN[k](dl,lt,tt)
+        anim1.title.lt=lt;anim1.SCN[k](dl,lt,tt)
+        z=1+0.07*min(1,lt/4.0)
+        if z>1.001:
+            lay=lay.resize((int(540*z),int(960*z)),Image.BILINEAR).crop((int(270*z-270),int(460*z-460),int(270*z-270)+540,int(460*z-460)+960))
+            dl=None
         if idx>0 and lt<.18:
             pt,pk=T[idx-1];lay2=Image.new("RGBA",(540,960),(0,0,0,0));d2=ImageDraw.Draw(lay2,"RGBA");d2._image=lay2;anim1.SCN[pk](d2,tt-pt,tt)
             lay=Image.blend(lay2,lay,ease(lt/.18))
@@ -340,7 +344,7 @@ def setup(i,ws,dur):
     S={"dur":dur}
     if i==1:
         W=lambda w,a=0,n=1:when(ws,w,a,n)
-        T=[(0,"age"),(W("Realmente"),"forever"),(W("Con"),"ai"),(W("envejecimiento",9),"helix"),(W("ciencia"),"sci"),(W("prolongar"),"life"),(W("imaginemos"),"clock"),(W("cumplimos"),"c200"),(W("En",20),"solved"),(W("Pero",W("En",20)),"but"),(W("Nuestro"),"brain"),(W("limitada"),"glass"),(W("transformar"),"brain"),(W("decisiones"),"fork"),(W("relacionarnos"),"link"),(W("felicidad"),"smile"),(W("eternidad"),"cal"),(W("razones"),"why"),(W("paradoja"),"para"),(W("infinito",W("paradoja")),"drain"),(W("quiten"),"end")]
+        T=[(0,"age"),(W("Realmente"),"forever"),(W("Con"),"ai"),(W("envejecimiento",9),"helix"),(W("ciencia"),"sci"),(W("prolongar"),"life"),(W("imaginemos"),"clock"),(W("cumplimos"),"c200"),(W("En",20),"solved"),(W("Pero",W("En",20)),"but"),(W("Nuestro"),"brain"),(W("limitada"),"glass"),(W("transformar"),"chg"),(W("decisiones"),"fork"),(W("relacionarnos"),"link"),(W("felicidad"),"smile"),(W("eternidad"),"cal"),(W("razones"),"why"),(W("paradoja"),"para"),(W("infinito",W("paradoja")),"drain"),(W("quiten"),"end")]
         S["face_win"]=[(0,W("Realmente")-0.1),(W("imaginemos"),W("Pero",W("En",20))),(W("eternidad"),dur+1)]
         S["face"]=lambda t:max([ease((t-a)/.3)*(1-ease((t-b+.3)/.3)) for a,b in S["face_win"]]+[0])
     if i==2:
