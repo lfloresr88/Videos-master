@@ -307,7 +307,7 @@ def styleA2(t,frame,ws,S):
     can.putalpha(can.getchannel("A").point(lambda v:int(v*a)))
     img.alpha_composite(can,(dx,0))
     # cámara abajo
-    cam=frame[110:630];paste_round(img,cam,[0,440,540,960],0)
+    cam=frame[185:705];paste_round(img,cam,[0,440,540,960],0)
     sh=Image.new("RGBA",(540,60),(0,0,0,0));sd=ImageDraw.Draw(sh)
     for y in range(60):sd.line([(0,y),(540,y)],fill=(205,224,255,int(255*(1-y/60))))
     img.alpha_composite(sh,(0,440));d=ImageDraw.Draw(img,"RGBA");d.line([(0,440),(540,440)],fill=GR,width=3)
@@ -331,7 +331,7 @@ def styleD(t,frame,ws,S):
     f=S["face"](t)
     if f<=0.001:return full
     sp=bgi.crop((0,0,540,440)).copy();sc=lay.crop((0,100,540,690)).resize((403,440),Image.LANCZOS);sp.alpha_composite(sc,(68,0))
-    out=Image.new("RGBA",(540,960),(4,28,80,255));out.alpha_composite(sp,(0,0));paste_round(out,frame[110:630],[0,440,540,960],0)
+    out=Image.new("RGBA",(540,960),(4,28,80,255));out.alpha_composite(sp,(0,0));paste_round(out,frame[185:705],[0,440,540,960],0)
     od=ImageDraw.Draw(out,"RGBA");od.line([(0,440),(540,440)],fill=GR,width=3)
     if f>=.999:return out
     return Image.blend(full,out,ease(f))
@@ -340,8 +340,8 @@ def setup(i,ws,dur):
     S={"dur":dur}
     if i==1:
         W=lambda w,a=0,n=1:when(ws,w,a,n)
-        T=[(0,"age"),(W("Realmente"),"forever"),(W("Con"),"ai"),(W("envejecimiento",9),"helix"),(W("ciencia"),"sci"),(W("prolongar"),"life"),(W("imaginemos"),"clock"),(W("cumplimos"),"c200"),(W("En",25),"solved"),(W("Pero",30),"but"),(W("Nuestro"),"brain"),(W("limitada"),"glass"),(W("transformar"),"brain"),(W("decisiones"),"fork"),(W("relacionarnos"),"link"),(W("felicidad"),"smile"),(W("eternidad"),"cal"),(W("razones"),"why"),(W("paradoja"),"para"),(W("infinito",60),"drain"),(W("quiten"),"end")]
-        S["face_win"]=[(0,3.3),(18.0,31.0),(dur-8.5,dur+1)]
+        T=[(0,"age"),(W("Realmente"),"forever"),(W("Con"),"ai"),(W("envejecimiento",9),"helix"),(W("ciencia"),"sci"),(W("prolongar"),"life"),(W("imaginemos"),"clock"),(W("cumplimos"),"c200"),(W("En",20),"solved"),(W("Pero",W("En",20)),"but"),(W("Nuestro"),"brain"),(W("limitada"),"glass"),(W("transformar"),"brain"),(W("decisiones"),"fork"),(W("relacionarnos"),"link"),(W("felicidad"),"smile"),(W("eternidad"),"cal"),(W("razones"),"why"),(W("paradoja"),"para"),(W("infinito",W("paradoja")),"drain"),(W("quiten"),"end")]
+        S["face_win"]=[(0,W("Realmente")-0.1),(W("imaginemos"),W("Pero",W("En",20))),(W("eternidad"),dur+1)]
         S["face"]=lambda t:max([ease((t-a)/.3)*(1-ease((t-b+.3)/.3)) for a,b in S["face_win"]]+[0])
     if i==2:
         T=[(0,"q"),(when(ws,"hagamos"),"hand"),(when(ws,"En"),"libet"),(when(ws,"Esto"),"free"),(when(ws,"Entonces"),"pie")]
