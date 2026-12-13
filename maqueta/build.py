@@ -53,14 +53,14 @@ def wfind(t):
 # cada escena = cortes de voz (palabra inicial, palabra final) + visuales
 # visual: (tipo, param, dur|None)  tipo: talk | f1 | f2 | photo | map
 SCENES = [
-    dict(n="Gancho", cuts=[(4.42, 7.16)], vis=[("tk", 13.1, 1.5), ("talk", 0, None)],
-         sfx=[("hit", 0.0), ("whoosh", 1.35)]),
-    dict(n="Mapa", cuts=[(10.34, 13.84)], lead=1.0, tail=1.2, vis=[("map", 0, None)],
-         sfx=[("whoosh", -0.12), ("tick", 1.0), ("hit", 4.45)]),
-    dict(n="Nublado/espera", cuts=[(17.84, 21.7), (25.12, 29.74)],
-         vis=[("nv", 20.0, 4.0), ("photo", 8, 3.0), ("talk", 0, None)],
-         sfx=[("whoosh", 3.95), ("click", 4.0), ("whoosh", 6.95)]),
-    dict(n="Miedo a las alturas", cuts=[(35.68, 41.64)], vis=[("talk", 0, None)], sfx=[]),
+    dict(n="Gancho", cuts=[(4.42, 7.16)], vis=[("tk", 12.4, None)],
+         sfx=[("hit", 0.0), ("whoosh", "end-0.15")]),
+    dict(n="Mapa", cuts=[(10.34, 13.84)], lead=0.7, tail=1.0, vis=[("map", 0, None)],
+         sfx=[("whoosh", -0.12), ("tick", 0.7), ("hit", 4.0)]),
+    dict(n="Nublado/espera", cuts=[(16.28, 21.7), (23.04, 29.74)],
+         vis=[("nv", 20.0, 6.2), ("talk", 0, 3.0), ("photo", 8, None)],
+         sfx=[("whoosh", 6.15), ("whoosh", 9.1), ("click", 9.2)]),
+    dict(n="Miedo a las alturas", cuts=[(34.18, 41.64)], vis=[("talk", 0, None)], sfx=[]),
     dict(n="Corrida al vacio", cuts=[(51.66, 55.48), (58.3, 65.22)],
          vis=[("tk", 5.0, None)],
          sfx=[("whoosh", -0.1), ("riser", "end-2.4")]),
@@ -81,36 +81,74 @@ SCENES = [
          vis=[("talk", 0, None)], sfx=[]),
 ]
 WIND = [(5, 7), (10, 10)]  # (escena inicial, final) -> cama de viento (indices)
-PAD_IN, PAD_OUT = 0.10, 0.16       # cada corte deja ~0.26 s de respiro (ni de golpe ni silencio largo)
 
 # ------------------------------------------------------------------ cortes
 t = 0.0
-GAP = 0.60          # solo se recortan pausas > 0.6 s; las menores se respetan tal cual
+# ---- deteccion de voz sobre la senal (VAD): los cortes caen en el SILENCIO, nunca dentro de una palabra
+wav = f"{WORK}/narr48.wav"
+if not os.path.exists(wav):
+    ff("-i", NARR, "-vn", "-ac", 1, "-ar", 48000, wav)
+_w = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-f", "f32le", "-ac", "1", "-ar", "48000", "-"],
+                                  capture_output=True).stdout, dtype=np.float32)
+_n = len(_w) // 480
+_db = 20 * np.log10(np.sqrt((_w[:_n * 480].reshape(_n, 480) ** 2).mean(1)) + 1e-9)
+_sp = _db > -52.0                                     # voz > -52 dB (el piso del audio ronda -75 dB)
+def _runs(mask):
+    out, i = [], 0
+    while i < len(mask):
+        if mask[i]:
+            j = i
+            while j < len(mask) and mask[j]: j += 1
+            out.append([i / 100, j / 100]); i = j
+        else: i += 1
+    return out
+SPK = _runs(_sp)
+_m = []                                               # unir micro-huecos (<70 ms: consonantes oclusivas) y quitar chasquidos (<50 ms)
+for r in SPK:
+    if _m and r[0] - _m[-1][1] < 0.07: _m[-1][1] = r[1]
+    else: _m.append(r[:])
+SPK = [r for r in _m if r[1] - r[0] >= 0.05]
+SILMIN, SILKEEP = 0.34, 0.24      # pausas >= 0.34 s se acortan a 0.24 s (cortando en el centro del silencio)
+PAD_IN, PAD_OUT = 0.10, 0.16
 def est_end(w):
     return min(w["e"], w["s"] + 0.45 + 0.07 * len(w["t"]))
-def split_gaps(a, b):
+def make_cuts(a, b):
     ia, ib = wfind(a), wfind(b)
-    out, start = [], ia
-    for k in range(ia, ib):
-        if WORDS[k + 1]["s"] - est_end(WORDS[k]) > GAP:
-            out.append((WORDS[start]["s"], WORDS[k]["s"])); start = k + 1
-    out.append((WORDS[start]["s"], WORDS[ib]["s"]))
-    return out
-for sc in SCENES:
-    sc["cuts"] = [r for (a, b) in sc["cuts"] for r in split_gaps(a, b)]
+    wb = WORDS[ib]
+    run = next((r for r in SPK if r[1] > a - 0.02), None)
+    s0 = (a - 0.08) if (run is None or run[0] < a - 0.15) else run[0]
+    e_est = est_end(wb)
+    cand = [r for r in SPK if r[0] <= e_est + 0.05 and r[1] > wb["s"] - 0.1]
+    r2 = cand[-1] if cand else None
+    e0 = e_est if (r2 is None or r2[1] > e_est + 0.5) else r2[1]
+    src0, src1 = s0 - PAD_IN, e0 + PAD_OUT
+    # no invadir la voz vecina
+    prev = [r for r in SPK if r[1] <= s0 + 0.01]
+    if prev: src0 = max(src0, (prev[-1][1] + s0) / 2)
+    nxt = [r for r in SPK if r[0] >= e0 - 0.01]
+    if nxt: src1 = min(src1, (e0 + nxt[0][0]) / 2) if nxt[0][0] > e0 else src1
+    # acortar silencios internos largos
+    pts, cur = [], src0
+    for (g0, g1) in zip([r[1] for r in SPK[:-1]], [r[0] for r in SPK[1:]]):
+        if g1 - g0 >= SILMIN and g0 > src0 + 0.05 and g1 < src1 - 0.05:
+            pts.append((g0 + SILKEEP / 2, g1 - SILKEEP / 2))
+    out = []
+    for (c0, c1) in pts:
+        out.append((cur, c0)); cur = c1
+    out.append((cur, src1))
+    words = [w for w in WORDS[ia:ib + 1]]
+    return out, words
 for sc in SCENES:
     cuts = []
     tt = float(sc.get("lead", 0))
     for a, b in sc["cuts"]:
-        ia, ib = wfind(a), wfind(b)
-        wa, wb = WORDS[ia], WORDS[ib]
-        src0 = wa["s"] - PAD_IN
-        endw = est_end(wb)
-        nxt = WORDS[ib + 1]["s"] - 0.03 if ib + 1 < len(WORDS) else 1e9
-        src1 = min(endw + PAD_OUT, max(nxt, endw + 0.02))
-        d = src1 - src0
-        cuts.append(dict(src0=src0, src1=src1, d=d, t0=tt, ia=ia, ib=ib))
-        tt += d
+        subs, words = make_cuts(a, b)
+        base = len(cuts)
+        for (c0, c1) in subs:
+            cuts.append(dict(src0=c0, src1=c1, d=c1 - c0, t0=tt, words=[])); tt += c1 - c0
+        for w in words:                                 # cada palabra va al sub-corte mas cercano
+            k = min(range(base, len(cuts)), key=lambda q: 0 if cuts[q]["src0"] - 0.05 <= w["s"] <= cuts[q]["src1"] else min(abs(w["s"] - cuts[q]["src0"]), abs(w["s"] - cuts[q]["src1"])))
+            cuts[k]["words"].append(w)
     tt += float(sc.get("tail", 0))
     sc["cutl"], sc["D"], sc["T0"] = cuts, tt, t
     t += tt
@@ -408,6 +446,9 @@ def make_map_sat(nframes, out):
     proc.stdin.close(); proc.wait()
 
 
+from mapanim import make_map_sat   # animacion 2.5D propia (mapanim.py)
+
+
 def make_map(nframes, out):
     if os.path.exists(SAT_IMG): return make_map_sat(nframes, out)
     (make_map_img if os.path.exists(MAP_IMG) else make_map_vec)(nframes, out)
@@ -586,7 +627,7 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 lines = []
 for i, sc in enumerate(SCENES):
     for c in sc["cutl"]:
-        ws = WORDS[c["ia"]:c["ib"] + 1]
+        ws = c["words"]
         chunks, cur = [], []
         for w in ws:
             trial = " ".join(FIX.get(x["t"], x["t"]) for x in cur + [w])
