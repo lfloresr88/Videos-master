@@ -4,7 +4,7 @@ import {C,FPS} from './brand';
 import {FONT,clamp} from './prims';
 import words from './words3.json';
 import {KTipo,KEnredo,KTarjetas,KRed,KOjo,KDona} from './scenes3';
-export const DUR3=44.2;export const V3_FRAMES=Math.round(DUR3*FPS);
+export const DUR3=42.7;export const V3_FRAMES=Math.round(DUR3*FPS);
 const norm=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 const when=(w:string,after=0,nth=1)=>{let c=0;for(const x of words){if(x.s>=after&&norm(x.w)===norm(w)){c++;if(c===nth)return x.s;}}throw new Error('no '+w);};
 const rel=(s:number,t0:number)=>s-t0;
@@ -17,7 +17,7 @@ const SC:[number,React.ReactNode][]=[
  [S4,<KOjo/>],
  [S5,<KDona/>]];
 const HIDE_SUBS:[number,number][]=[[0,S1],[S2,S3],[when('padres'),when('relacionamos')]];
-const FACE:[number,number][]=[[0,17.7],[28.0,31.9],[S5-.2,DUR3+2]];
+const FACE:[number,number][]=[[0,when('crecimos')+.75],[when('y',26)-.05,when('sin')+.05],[S5-.2,DUR3+2]];
 const CROP=490;
 const faceAt=(t:number)=>Math.max(0,...FACE.map(([a,b])=>clamp((t-a)/.3)*(1-clamp((t-b+.3)/.3))));
 const ease=(x:number)=>x*x*(3-2*x);

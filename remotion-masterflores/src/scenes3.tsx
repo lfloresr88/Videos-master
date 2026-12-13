@@ -56,5 +56,5 @@ export const KDona:React.FC=()=>{const f=useCurrentFrame();const r=250,cx=540,cy
     <circle cx={cx} cy={cy} r={r} fill="none" stroke={C.mint} strokeWidth={80} strokeLinecap="round" strokeDasharray={`${circ*(.5+sw)*p} ${circ}`} transform={`rotate(-90 ${cx} ${cy})`}/>
     <circle cx={cx} cy={cy} r={r} fill="none" stroke={C.yellow} strokeWidth={80} strokeLinecap="round" strokeDasharray={`${circ*(.46-sw)*p} ${circ}`} transform={`rotate(${-90+360*(.52+sw)*p} ${cx} ${cy})`}/>
     <g transform={`translate(${cx} ${cy}) scale(${sp(f,30)})`}><T x={0} y={60} t="?" size={230}/></g>
-    {[['ENTORNO',C.mint,300],['PERSONALIDAD',C.yellow,780]].map(([l,c,x],i)=><g key={i} transform={`translate(${x} 1090) scale(${sp(f,34+i*10)})`}><circle cx={-130} cy={0} r={0}/><rect x={-210} y={-50} width={420} height={100} rx={50} fill="rgba(255,255,255,.16)" stroke={c as string} strokeWidth={6}/><T x={0} y={14} t={l as string} size={i?34:40}/></g>)}
+    {[['ENTORNO',C.mint,300],['PERSONALIDAD',C.yellow,780]].map(([l,c,x],i)=><g key={i} transform={`translate(${x} 1175) scale(${sp(f,34+i*10)})`}><circle cx={-130} cy={0} r={0}/><rect x={-210} y={-50} width={420} height={100} rx={50} fill="rgba(255,255,255,.16)" stroke={c as string} strokeWidth={6}/><T x={0} y={14} t={l as string} size={i?34:40}/></g>)}
   </Svg></div>;};
