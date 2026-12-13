@@ -216,13 +216,110 @@ def styleC(t,frame,ws,S):  # V3: toma completa + tipografía cinética
     prog=t/S["dur"];d.rectangle([0,0,540*prog,5],fill=GR)
     tag(d,"MAQUETA · C · Tipografía cinética")
     return img
+
+def helix(d,cx,cy,hh,w,t,col1=GR,col2=WH):
+    for k in range(0,41):
+        y=cy-hh+2*hh*k/40;a=t*2+k*.5;x1=cx+math.sin(a)*w;x2=cx-math.sin(a)*w
+        if k%2==0:d.line([(x1,y),(x2,y)],fill=(255,255,255,70),width=2)
+        z=math.cos(a);d.ellipse([x1-5-z*2,y-5-z*2,x1+5+z*2,y+5+z*2],fill=col1);d.ellipse([x2-5+z*2,y-5+z*2,x2+5-z*2,y+5-z*2],fill=col2)
+def person(d,cx,cy,s,col,old=0):
+    d.ellipse([cx-s*.3,cy-s,cx+s*.3,cy-s*.4],fill=col);d.rounded_rectangle([cx-s*.5,cy-s*.32,cx+s*.5,cy+s*.9],int(s*.3),fill=col)
+    if old:
+        for k in range(3):d.line([(cx-s*.2,cy-s*.78+k*5),(cx+s*.2,cy-s*.78+k*5)],fill=(255,255,255,120),width=2)
+def hourglass(d,cx,cy,s,p,col=WH):
+    d.polygon([(cx-s,cy-s*1.3),(cx+s,cy-s*1.3),(cx,cy),(cx+s,cy+s*1.3),(cx-s,cy+s*1.3),(cx,cy)],outline=col,width=4)
+    h=s*1.2*(1-p);d.polygon([(cx-s*.8*(h/(s*1.2)+.01),cy-s*1.2+(s*1.2-h)),(cx+s*.8*(h/(s*1.2)+.01),cy-s*1.2+(s*1.2-h)),(cx,cy-4)],fill=GR)
+    d.polygon([(cx-s*.8*p,cy+s*1.2),(cx+s*.8*p,cy+s*1.2),(cx,cy+s*1.2-s*1.2*p)],fill=GR)
+def icon(d,k,cx,cy,r,col=WH):
+    d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=(255,255,255,30),outline=GR,width=3)
+    if k=="fork":
+        d.line([(cx,cy+r*.5),(cx,cy-r*.05)],fill=col,width=5);d.line([(cx,cy-r*.05),(cx-r*.45,cy-r*.5)],fill=col,width=5);d.line([(cx,cy-r*.05),(cx+r*.45,cy-r*.5)],fill=col,width=5)
+        for sx in(-1,1):d.ellipse([cx+sx*r*.45-5,cy-r*.5-5,cx+sx*r*.45+5,cy-r*.5+5],fill=GR)
+    if k=="link":
+        d.ellipse([cx-r*.6,cy-r*.28,cx-r*.1,cy+r*.28],outline=col,width=5);d.ellipse([cx+r*.1,cy-r*.28,cx+r*.6,cy+r*.28],outline=GR,width=5)
+    if k=="smile":
+        d.ellipse([cx-r*.5,cy-r*.5,cx+r*.5,cy+r*.5],outline=col,width=5);d.arc([cx-r*.28,cy-r*.15,cx+r*.28,cy+r*.3],10,170,fill=GR,width=5)
+        d.ellipse([cx-r*.2,cy-r*.22,cx-r*.1,cy-r*.12],fill=col);d.ellipse([cx+r*.1,cy-r*.22,cx+r*.2,cy-r*.12],fill=col)
+DKI=(25,78,142)
+def scene_canvas(k,lt,t,ws):
+    def text_c(d,xy,t_,f,fill=WH,**kw):
+        fill={WH:DKI,GR:B1,(190,215,255):(87,87,86)}.get(fill,fill);globals()["text_c"](d,xy,t_,f,fill,**kw)
+    c=Image.new("RGBA",(540,440),(0,0,0,0));d=ImageDraw.Draw(c,"RGBA");cx=270;f1=F("ExtraBold",40);f2=F("SemiBold",20);f3=F("Medium",17)
+    if k=="inf":
+        lemniscate(d,cx,225,130,ease(lt/1.8),GR,14);text_c(d,(cx,360),"¿Y si dejáramos",F("ExtraBold",34));text_c(d,(cx,400),"de envejecer?",F("ExtraBold",34),B1)
+        text_c(d,(cx,135),"IMAGINA",F("SemiBold",16),(87,87,86))
+    elif k=="forever":
+        n=int(ease(lt/1.2)*99);text_c(d,(cx,200),"∞" if False else "",f1)
+        lemniscate(d,cx,200,95,1,DKI,10)
+        for j in range(12):
+            a=lt*1.2+j/12*2*math.pi;d.ellipse([cx+math.cos(a)*115-4,200+math.sin(a)*60-4,cx+math.cos(a)*115+4,200+math.sin(a)*60+4],fill=GR)
+        text_c(d,(cx,340),"¿vivir para siempre?",F("ExtraBold",32));text_c(d,(cx,380),"¿realmente quisiéramos?",f3,(87,87,86))
+    elif k=="sci":
+        helix(d,cx-90,250,150,60,lt,GR,DKI)
+        text_c(d,(cx+150,200),"ciencia",F("ExtraBold",30),DKI);rr(d,[cx+68,235,cx+232,277],21,fill=GR);text_c(d,(cx+150,256),"+ IA",F("ExtraBold",24),NV)
+        text_c(d,(cx+150,310),"entender el",f3,(87,87,86));text_c(d,(cx+150,332),"envejecimiento celular",f3,(87,87,86))
+    elif k=="age":
+        n=int(30+170*ease(lt/2.4));text_c(d,(cx+110,150),f"{n}",F("ExtraBold",86),DKI);text_c(d,(cx+110,205),"años",F("SemiBold",24),B1)
+        person(d,cx-130,255,70,(25,78,142,255));person(d,cx-30,255,70,(32,225,158,255))
+        text_c(d,(cx-130,360),"200 años",f3,DKI);text_c(d,(cx-30,360),"cuerpo de 30",f3,B1)
+        rr(d,[cx+30,260,cx+240,282],11,fill=(15,105,247,45));rr(d,[cx+30,260,cx+30+210*ease(lt/1.2),282],11,fill=GR);text_c(d,(cx+135,305),"energía de 30",f3,DKI)
+    elif k=="solved":
+        r=95*ease(lt/.45);d.ellipse([cx-r,200-r,cx+r,200+r],fill=GR)
+        if lt>.3:d.line([(cx-42,205),(cx-10,238),(cx+50,165)],fill=NV,width=18,joint="curve")
+        for j in range(14):
+            a=j*2.4;p=ease((lt-.3)/1.2);rr2=110+p*60;d.ellipse([cx+math.cos(a)*rr2-4,200+math.sin(a)*rr2-4,cx+math.cos(a)*rr2+4,200+math.sin(a)*rr2+4],fill=(15,105,247,int(255*(1-p))))
+        text_c(d,(cx,350),"¿un problema resuelto?",F("ExtraBold",30))
+    elif k=="brain":
+        b=Image.new("RGBA",c.size,(0,0,0,0));brain(ImageDraw.Draw(b),cx,215,170,t*.8,GR);c.alpha_composite(b);d=ImageDraw.Draw(c,"RGBA")
+        text_c(d,(cx,355),"un cerebro hecho",f2,DKI);text_c(d,(cx,385),"para una vida limitada",F("ExtraBold",26),B1)
+        hourglass(d,cx+190,150,24,ease((lt)/9)*.9)
+    elif k=="dec":
+        b=Image.new("RGBA",c.size,(0,0,0,0));brain(ImageDraw.Draw(b),cx,200,120,t*.8,(25,78,142,200));c.alpha_composite(b);d=ImageDraw.Draw(c,"RGBA")
+        for j,(ic,tx) in enumerate([("fork","decidir"),("link","relacionarnos"),("smile","ser felices")]):
+            a=ease((lt-j*1.1)/.45)
+            if a>0:
+                x=cx-150+j*150;icon(d,ic,x,200+(1-a)*40,42*a+4);text_c(d,(x,275),tx,F("SemiBold",18),DKI)
+        text_c(d,(cx,360),"todo cambiaría",F("ExtraBold",30),B1)
+    elif k=="eter":
+        for j in range(8):
+            x=(j*90-lt*60)%720-90;rr(d,[x,170,x+70,215],14,fill=(15,105,247,40 if j%2 else 80));text_c(d,(x+35,192),"mañana" if j%2 else "luego",F("Medium",15),DKI)
+        d.line([(0,250),(540,250)],fill=(255,255,255,90),width=3)
+        for j in range(12):
+            x=(j*60-lt*80)%720-90;d.line([(x,244),(x,256)],fill=GR,width=3)
+        text_c(d,(cx,110+0),"toda la eternidad",F("ExtraBold",34),DKI);text_c(d,(cx,330),"¿qué razón tendrías",f2,(87,87,86));text_c(d,(cx,362),"para hacerlo hoy?",F("ExtraBold",30),B1)
+    elif k=="end":
+        p=ease(lt/4.5);text_c(d,(cx,120),"LA PARADOJA",F("SemiBold",18),B1);text_c(d,(cx,160),"tiempo infinito",F("ExtraBold",34),DKI)
+        rr(d,[60,230,480,262],16,fill=(15,105,247,45));rr(d,[60,230,60+max(8,420*(1-p)),262],16,fill=GR);text_c(d,(60,290),"ganas de hacerlo",f3,DKI,anchor="lm");text_c(d,(480,290),f"{int(100*(1-p))}%",F("ExtraBold",22),GR,anchor="rm")
+        text_c(d,(cx,360),"se nos quitan las ganas",F("ExtraBold",26),DKI)
+    return c
+def styleA2(t,frame,ws,S):
+    img=grad_bg((246,250,255),(205,224,255)).convert("RGBA");d=ImageDraw.Draw(img,"RGBA")
+    rng=np.random.RandomState(3)
+    for k in range(26):
+        x=(rng.uniform(0,540)+t*rng.uniform(-8,8))%540;y=(rng.uniform(0,440)-t*rng.uniform(4,14))%440;r=rng.uniform(1.5,4);d.ellipse([x-r,y-r,x+r,y+r],fill=(15,105,247,35))
+    T=S["T"];idx=max(j for j,(t0,_) in enumerate(T) if t>=t0) if t>=T[0][0] else 0
+    k,t0=T[idx][1],T[idx][0];lt=t-t0
+    can=scene_canvas(k,lt,t,ws)
+    # transición: desliza desde la derecha .35s con escala
+    a=ease(lt/.35);dx=int((1-a)*120)
+    if idx>0 and lt<.35:
+        pk,pt=T[idx-1][1],T[idx-1][0];pc=scene_canvas(pk,t-pt,t,ws);img.alpha_composite(pc,(int(-a*120),0)) if False else None
+    can.putalpha(can.getchannel("A").point(lambda v:int(v*a)))
+    img.alpha_composite(can,(dx,0))
+    # cámara abajo
+    cam=frame[110:630];paste_round(img,cam,[0,440,540,960],0)
+    sh=Image.new("RGBA",(540,60),(0,0,0,0));sd=ImageDraw.Draw(sh)
+    for y in range(60):sd.line([(0,y),(540,y)],fill=(205,224,255,int(255*(1-y/60))))
+    img.alpha_composite(sh,(0,440));d=ImageDraw.Draw(img,"RGBA");d.line([(0,440),(540,440)],fill=GR,width=3)
+    if t0==T[idx][0] and lt<.12:pass
+    tag(d,"MAQUETA · A2 · Animación arriba / cámara abajo")
+    return img
 # ---------------- guiones por video ----------------
 def setup(i,ws,dur):
     S={"dur":dur}
     if i==1:
-        T=[(0,"inf"),(when(ws,"Realmente"),"sci"),(when(ws,"Pero",15),"age"),(when(ws,"En"),"solved"),(when(ws,"Pero",30),"brain"),(when(ws,"cambiar"),"dec"),(when(ws,"Si",50),"eter"),(when(ws,"Quizás",55),"end")]
+        T=[(0,"inf"),(when(ws,"Realmente"),"forever"),(when(ws,"Con"),"sci"),(when(ws,"imaginemos"),"age"),(when(ws,"En"),"solved"),(when(ws,"Pero",30),"brain"),(when(ws,"cambiar"),"dec"),(when(ws,"Si",50),"eter"),(when(ws,"Quizás",55),"end")]
         # edad: "que cumplimos" después de "Pero imaginemos"
-        T[2]=(when(ws,"imaginemos"),"age")
     if i==2:
         T=[(0,"q"),(when(ws,"hagamos"),"hand"),(when(ws,"En"),"libet"),(when(ws,"Esto"),"free"),(when(ws,"Entonces"),"pie")]
         S["a"]=when(ws,"hagamos")-1.0;S["b"]=1.4
@@ -241,7 +338,7 @@ def main(i):
     a=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f"{WORK}/cut{i}.mp4","-ar","8000","-ac","1","-f","f32le","-"],capture_output=True).stdout,np.float32)
     env=np.sqrt(np.convolve(a**2,np.ones(400)/400,"same"));env/=env.max()+1e-9
     S["vol"]=lambda t:float(env[min(len(env)-1,int(t*8000))])**.5
-    sty={1:styleA,2:styleB,3:styleC}[i]
+    sty={1:styleA2,2:styleB,3:styleC}[i]
     out=f"{WORK}/silent{i}.mp4"
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","540x960","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
     prev=None
@@ -249,7 +346,7 @@ def main(i):
         ok,fr=cap.read()
         if not ok:break
         t=fi/30;img=sty(t,fr,ws,S).convert("RGBA");d=ImageDraw.Draw(img,"RGBA")
-        subs(d,ws,t,y=672 if i!=2 else 700,size=34)
+        subs(d,ws,t,y=({1:470}.get(i,672) if i!=2 else 700),size=34)
         k=S["scene"](t)[0]
         if k!=prev:sfx(t,"pop" if i!=2 or fi>0 else "pop");prev=k
         p.stdin.write(np.asarray(img.convert("RGB")).tobytes())
@@ -261,7 +358,7 @@ def main(i):
         src="sine=f=1100:d=0.09,afade=t=out:st=0.03:d=0.06,volume=0.5" if kd=="pop" else "anoisesrc=d=0.4:c=pink,highpass=f=600,afade=t=in:d=.2,afade=t=out:st=.2:d=.2,volume=.4"
         fl+=["-f","lavfi","-i",src];nn+=1;flt+=f"[{nn+1}:a]adelay={int(t*1000)}|{int(t*1000)}[s{nn}];";mix+=f"[s{nn}]"
     flt+=f"{mix}amix=inputs={nn+1}:normalize=0,alimiter=limit=0.9[a]"
-    final=f"/home/user/Videos-master/maquetas_master/maqueta_{i}_{ {1:'A_pantalla_dividida',2:'B_camara_circulo',3:'C_tipografia_cinetica'}[i]}.mp4"
+    final=f"/home/user/Videos-master/maquetas_master/maqueta_{i}_{ {1:'A2_animacion_arriba',2:'B_camara_circulo',3:'C_tipografia_cinetica'}[i]}.mp4"
     subprocess.run(["ffmpeg","-v","error","-y"]+fl+["-filter_complex",flt,"-map","1:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","160k","-shortest",final],check=True)
     print(final,round(dur,1),len(EV))
 if __name__=="__main__":
