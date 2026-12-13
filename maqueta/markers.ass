@@ -17,10 +17,9 @@ Dialogue: 1,0:00:06.72,0:00:10.69,Mk,,0,0,0,,E2 Mapa · MAPA ANIMADO · SFX: who
 Dialogue: 1,0:00:10.70,0:00:12.30,Mk,,0,0,0,,E3 Nublado/espera · TÚ A CÁMARA · SFX: whoosh
 Dialogue: 1,0:00:12.30,0:00:14.90,Mk,,0,0,0,,E3 Nublado/espera · FOTO 2 · SFX: whoosh,click,whoosh
 Dialogue: 1,0:00:14.90,0:00:20.37,Mk,,0,0,0,,E3 Nublado/espera · TÚ A CÁMARA · SFX: whoosh
-Dialogue: 1,0:00:20.38,0:00:26.91,Mk,,0,0,0,,E4 Miedo a las alturas · TÚ A CÁMARA
-Dialogue: 1,0:00:26.90,0:00:31.20,Mk,,0,0,0,,E5 Corrida al vacio · TÚ A CÁMARA · SFX: whoosh
-Dialogue: 1,0:00:31.20,0:00:38.50,Mk,,0,0,0,,E5 Corrida al vacio · FOTO 4 · SFX: whoosh,riser,whoosh
-Dialogue: 1,0:00:38.50,0:00:41.57,Mk,,0,0,0,,E6 Ya en el aire · VUELO 1 @0.0s · SFX: hit,whoosh
+Dialogue: 1,0:00:20.38,0:00:26.91,Mk,,0,0,0,,E4 Miedo a las alturas · TÚ A CÁMARA · SFX: whoosh
+Dialogue: 1,0:00:26.90,0:00:38.50,Mk,,0,0,0,,E5 Corrida al vacio · DESPEGUE @5.0s · SFX: whoosh,riser,whoosh
+Dialogue: 1,0:00:38.50,0:00:41.57,Mk,,0,0,0,,E6 Ya en el aire · DESPEGUE @21.0s · SFX: hit,whoosh
 Dialogue: 1,0:00:41.56,0:00:44.76,Mk,,0,0,0,,E7 Disfrutar · VUELO 1 @14s · SFX: whoosh
 Dialogue: 1,0:00:44.76,0:00:47.16,Mk,,0,0,0,,E7 Disfrutar · FOTO 5 · SFX: whoosh,click,whoosh
 Dialogue: 1,0:00:47.16,0:00:51.63,Mk,,0,0,0,,E7 Disfrutar · VUELO 2 @8s · SFX: whoosh,whoosh

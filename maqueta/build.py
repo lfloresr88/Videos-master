@@ -14,6 +14,7 @@ UP = "/mnt/user-data/uploads"
 NARR = glob.glob(f"{UP}/b6d6aab0*/*")[0]
 FL1 = glob.glob(f"{UP}/25500bd5*/*")[0]
 FL2 = glob.glob(f"{UP}/2efc16b8*/*")[0]
+TAKEOFF = glob.glob("/root/.claude/uploads/*/*clip_despegue.mp4")[0]
 PHOTOS = {i: glob.glob(f"/tmp/claude-0/-home-user-Videos-master/*/images/{i}.jpg")[0] for i in range(1, 7)}
 TR = json.load(open("/tmp/claude-0/s/842344558787/scratchpad/tr.json"))
 FPS = 30
@@ -59,9 +60,9 @@ SCENES = [
          sfx=[("whoosh", 1.55), ("click", 1.6), ("whoosh", 4.15)]),
     dict(n="Miedo a las alturas", cuts=[(35.68, 41.64)], vis=[("talk", 0, None)], sfx=[]),
     dict(n="Corrida al vacio", cuts=[(51.66, 55.48), (58.3, 65.22)],
-         vis=[("talk", 0, 4.3), ("photo", 4, None)],
-         sfx=[("whoosh", 4.25), ("riser", "end-2.4")]),
-    dict(n="Ya en el aire", cuts=[(79.14, 81.84)], vis=[("f1", 0.0, None)],
+         vis=[("tk", 5.0, None)],
+         sfx=[("whoosh", -0.1), ("riser", "end-2.4")]),
+    dict(n="Ya en el aire", cuts=[(79.14, 81.84)], vis=[("tk", 21.0, None)],
          sfx=[("hit", 0.0), ("whoosh", -0.1)]),
     dict(n="Disfrutar", cuts=[(86.2, 92.7), (94.2, 96.52)],
          vis=[("f1", 14, 3.2), ("photo", 5, 2.4), ("f2", 8, None)],
@@ -137,15 +138,26 @@ def proxy_flight(src, name):
     return out
 
 
+def proxy_takeoff():
+    out = f"{WORK}/tk.mp4"
+    if os.path.exists(out): return out
+    fc = ("[0:v]split[a][b];[a]crop=536:952:840:0,scale=540:960,gblur=sigma=18,eq=brightness=-0.12,"
+          "lutrgb=r='val*0.10+6':g='val*0.38+30':b='val*0.85+85'[bg];"
+          "[b]crop=762:952:728:0,scale=540:675[fg];[bg][fg]overlay=0:142,setsar=1")
+    ff("-i", TAKEOFF, "-filter_complex", fc, "-r", FPS, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", 22,
+       "-g", 15, "-pix_fmt", "yuv420p", out)
+    return out
+
+
 def sh(c):
     return subprocess.Popen(c)
 
 
 import concurrent.futures as cf
 with cf.ThreadPoolExecutor(3) as ex:
-    fs = [ex.submit(proxy_talk), ex.submit(proxy_flight, FL1, "f1"), ex.submit(proxy_flight, FL2, "f2")]
-    PT, P1, P2 = [f.result() for f in fs]
-PF = {"f1": P1, "f2": P2}
+    fs = [ex.submit(proxy_talk), ex.submit(proxy_flight, FL1, "f1"), ex.submit(proxy_flight, FL2, "f2"), ex.submit(proxy_takeoff)]
+    PT, P1, P2, PTK = [f.result() for f in fs]
+PF = {"f1": P1, "f2": P2, "tk": PTK}
 
 # ------------------------------------------------------------------ mapa animado
 FB = lambda s: ImageFont.truetype(FONT, s)
@@ -272,7 +284,7 @@ for i, sc in enumerate(SCENES):
     for (kind, p, a, b) in items:
         if b <= a: continue
         ta, tb = sc["T0"] + a / FPS, sc["T0"] + b / FPS
-        label = f"E{i+1} {sc['n']} · " + {"talk": "TÚ A CÁMARA", "f1": f"VUELO 1 @{p}s", "f2": f"VUELO 2 @{p}s",
+        label = f"E{i+1} {sc['n']} · " + {"talk": "TÚ A CÁMARA", "f1": f"VUELO 1 @{p}s", "f2": f"VUELO 2 @{p}s", "tk": f"DESPEGUE @{p}s",
                                           "photo": f"FOTO {p}", "map": "MAPA ANIMADO"}[kind]
         MARK.append([ta, tb, label])
         if kind == "talk":
@@ -287,7 +299,7 @@ for i, sc in enumerate(SCENES):
                 out = f"{WORK}/p_{len(pieces):03d}.mp4"
                 clip_video(PT, c["src0"] + (f / FPS - c["t0"]), nf, out)
                 pieces.append(out); f = f_cut_end
-        elif kind in ("f1", "f2"):
+        elif kind in ("f1", "f2", "tk"):
             out = f"{WORK}/p_{len(pieces):03d}.mp4"
             clip_video(PF[kind], p, b - a, out, flash=(a > 0))
             pieces.append(out)
