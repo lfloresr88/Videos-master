@@ -369,17 +369,30 @@ def main(i):
     out=f"{WORK}/silent{i}.mp4"
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","540x960","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
     prev=None
+    global LOGO_S
+    LOGO_S=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets/logo_apilado_azul_sin_eslogan.png')).convert('RGBA');LOGO_S=LOGO_S.resize((86,int(86*LOGO_S.height/LOGO_S.width)),Image.LANCZOS)
+    LOGO_E=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets/logo_apilado_azul.png')).convert('RGBA');LOGO_E=LOGO_E.resize((330,int(330*LOGO_E.height/LOGO_E.width)),Image.LANCZOS)
     for fi in range(n):
         ok,fr=cap.read()
         if not ok:break
         t=fi/30;img=sty(t,fr,ws,S).convert("RGBA");d=ImageDraw.Draw(img,"RGBA")
+        if i==1:
+            lg=LOGO_S;img.alpha_composite(lg,(22,34));d=ImageDraw.Draw(img,'RGBA')
         subs(d,ws,t,y=(int(lerp(690,470,S['face'](t))) if i==1 else (672 if i!=2 else 700)),size=34)
         k=S["scene"](t)[0]
         if k!=prev:sfx(t,"pop" if i!=2 or fi>0 else "pop");prev=k
         p.stdin.write(np.asarray(img.convert("RGB")).tobytes())
+    if i==1:
+        sfx(dur+.05,'pop');NE=72
+        for k in range(NE):
+            import anim1
+            tt=dur+k/30;e=anim1.bg(tt);a=ease(k/15);lg=LOGO_E.copy();lg.putalpha(lg.getchannel('A').point(lambda v:int(v*a)));e.alpha_composite(lg,(270-lg.width//2,int(380+(1-a)*20)))
+            p.stdin.write(np.asarray(e.convert('RGB')).tobytes())
+        S['endpad']=NE/30
     p.stdin.close();p.wait()
     # sfx
     fl=["-i",f"{WORK}/cut{i}.mp4","-i",out];flt="";mix="[0:a]";nn=0
+    if i==1:flt="[0:a]apad=pad_dur=2.5[a0];";mix="[a0]"
     for t,kd in EV:
         if t<0.05:continue
         src="sine=f=1100:d=0.09,afade=t=out:st=0.03:d=0.06,volume=0.5" if kd=="pop" else "anoisesrc=d=0.4:c=pink,highpass=f=600,afade=t=in:d=.2,afade=t=out:st=.2:d=.2,volume=.4"

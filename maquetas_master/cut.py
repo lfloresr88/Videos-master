@@ -42,12 +42,12 @@ def build(i):
     for k,(a,b) in enumerate(segs):
         a=max(0,a-PIN);b=b+(POUT if True else 0);d=b-a;p=f"{W}/p{i}_{k}.mp4";parts.append(p)
         subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{a:.3f}","-t",f"{d:.3f}","-i",SRC[i],"-vf","scale=540:960,fps=30",
-          "-af",f"highpass=f=85,afftdn=nf=-28,afade=t=in:d=0.02,afade=t=out:st={d-0.04:.3f}:d=0.04,aresample=48000",
+          "-af",f"highpass=f=70,afade=t=in:d=0.02,afade=t=out:st={d-0.04:.3f}:d=0.04,aresample=48000",
           "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-threads","2",p],check=True)
     open(f"{W}/l{i}.txt","w").write("".join(f"file '{p}'\n" for p in parts))
     raw=f"{W}/raw{i}.mp4"
     subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",f"{W}/l{i}.txt","-c","copy",raw],check=True)
     out=f"{W}/cut{i}.mp4"
-    subprocess.run(["ffmpeg","-v","error","-y","-i",raw,"-c:v","copy","-af","acompressor=threshold=-20dB:ratio=3:attack=5:release=80,loudnorm=I=-16:TP=-1.5:LRA=9","-c:a","aac","-b:a","192k",out],check=True)
+    subprocess.run(["ffmpeg","-v","error","-y","-i",raw,"-c:v","copy","-af","acompressor=threshold=-18dB:ratio=2:attack=10:release=120,loudnorm=I=-16:TP=-1.5:LRA=9","-c:a","aac","-b:a","192k",out],check=True)
     print(i,out,subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",out],capture_output=True,text=True).stdout.strip())
 for i in map(int,sys.argv[1:]): build(i)
