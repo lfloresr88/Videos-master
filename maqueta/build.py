@@ -178,7 +178,7 @@ def bez(p0, p1, p2, t):
 
 def make_map(nframes, out):
     bg = map_bg()
-    M, C, P = (700, 1390), (840, 930), (460, 560)   # Medellin, control, San Felix (x2 coords)
+    M, C, P = (700, 1230), (850, 850), (440, 470)   # Medellin, control, San Felix (x2 coords)
     pill_t = 0.5
     proc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920",
                              "-r", str(FPS), "-i", "-", "-vf", f"scale={Wd}:{Hd}:flags=lanczos", "-an", "-c:v", "libx264",
@@ -377,22 +377,28 @@ for i, sc in enumerate(SCENES):
         ws = WORDS[c["ia"]:c["ib"] + 1]
         chunks, cur = [], []
         for w in ws:
+            trial = " ".join(FIX.get(x["t"], x["t"]) for x in cur + [w])
+            if cur and len(trial) > 18:
+                chunks.append(cur); cur = []
             cur.append(w)
-            txt = " ".join(FIX.get(x["t"], x["t"]) for x in cur)
-            if len(cur) >= 3 or len(txt) > 17 or w["t"].endswith((",", ".", "?", "!")):
+            if len(cur) >= 3 or w["t"].endswith((",", ".", "?", "!")):
                 chunks.append(cur); cur = []
         if cur: chunks.append(cur)
+        evs = []
         for ch in chunks:
             segs = []
             for j, w in enumerate(ch):
                 nxt = ch[j + 1]["s"] if j + 1 < len(ch) else min(w["e"], w["s"] + 0.35 + 0.06 * len(w["t"]))
                 dur = max(0.08, min(nxt - w["s"], 0.9))
-                word = FIX.get(w["t"], w["t"]).rstrip(".,").upper() if False else FIX.get(w["t"], w["t"])
-                segs.append(f"{{\\k{int(dur*100)}}}{word} ")
-            a = to_out(i, max(ch[0]["s"], c["src0"])); b_src = min(ch[-1]["s"] + 0.35 + 0.06 * len(ch[-1]["t"]), c["src1"])
-            b = to_out(i, b_src)
+                segs.append(f"{{\\k{int(dur*100)}}}{FIX.get(w['t'], w['t'])} ")
+            a = to_out(i, max(ch[0]["s"], c["src0"]))
+            b = to_out(i, min(ch[-1]["s"] + 0.35 + 0.06 * len(ch[-1]["t"]), c["src1"]))
             if a is None or b is None: continue
-            lines.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b + 0.05)},Sub,,0,0,0,,{{\\fad(40,40)}}{''.join(segs).strip()}")
+            evs.append([a, b, "".join(segs).strip()])
+        for j, ev in enumerate(evs):
+            if j + 1 < len(evs): ev[1] = min(ev[1], evs[j + 1][0] - 0.02)
+            lines.append(f"Dialogue: 0,{ass_time(ev[0])},{ass_time(ev[1])},Sub,,0,0,0,,{{\\fad(40,40)}}{ev[2]}")
+
 open(f"{HERE}/subs.ass", "w").write(hdr + "\n".join(lines) + "\n")
 
 mk = []
