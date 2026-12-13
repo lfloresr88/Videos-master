@@ -316,7 +316,8 @@ def styleA2(t,frame,ws,S):
     return img
 
 def styleD(t,frame,ws,S):
-    import anim1
+    import importlib;anim1=importlib.import_module(S.get('anim','anim1'))
+    from anim1 import bg as _bg
     T=S["T"];idx=max(j for j,(t0,_) in enumerate(T) if t>=t0)
     def comp(tt,idx):
         t0,k=T[idx];lt=tt-t0
@@ -330,12 +331,12 @@ def styleD(t,frame,ws,S):
             pt,pk=T[idx-1];lay2=Image.new("RGBA",(540,960),(0,0,0,0));d2=ImageDraw.Draw(lay2,"RGBA");d2._image=lay2;anim1.SCN[pk](d2,tt-pt,tt)
             lay=Image.blend(lay2,lay,ease(lt/.18))
         return lay
-    lay=comp(t,idx);bgi=anim1.bg(t)
+    lay=comp(t,idx);bgi=_bg(t)
     full=bgi.copy();full.alpha_composite(lay)
     f=S["face"](t)
     if f<=0.001:return full
     sp=bgi.crop((0,0,540,440)).copy();sc=lay.crop((0,100,540,690)).resize((403,440),Image.LANCZOS);sp.alpha_composite(sc,(68,0))
-    out=Image.new("RGBA",(540,960),(4,28,80,255));out.alpha_composite(sp,(0,0));paste_round(out,frame[185:705],[0,440,540,960],0)
+    out=Image.new("RGBA",(540,960),(4,28,80,255));out.alpha_composite(sp,(0,0));paste_round(out,frame[S.get('crop',185):S.get('crop',185)+520],[0,440,540,960],0)
     od=ImageDraw.Draw(out,"RGBA");od.line([(0,440),(540,440)],fill=GR,width=3)
     if f>=.999:return out
     return Image.blend(full,out,ease(f))
@@ -348,8 +349,11 @@ def setup(i,ws,dur):
         S["face_win"]=[(0,W("Realmente")-0.1),(W("imaginemos"),W("Pero",W("En",20))),(W("eternidad"),dur+1)]
         S["face"]=lambda t:max([ease((t-a)/.3)*(1-ease((t-b+.3)/.3)) for a,b in S["face_win"]]+[0])
     if i==2:
-        T=[(0,"q"),(when(ws,"hagamos"),"hand"),(when(ws,"En"),"libet"),(when(ws,"Esto"),"free"),(when(ws,"Entonces"),"pie")]
-        S["a"]=when(ws,"hagamos")-1.0;S["b"]=1.4
+        W=lambda w,a=0,n=1:when(ws,w,a,n)
+        T=[(0,"q"),(W("hagamos"),"hand"),(W("pregunto"),"who"),(W("En"),"y83"),(W("neuroscientifico"),"sci"),(W("experimento"),"eeg"),(W("algo",W("descubrió")),"wow"),(W("Antes",10),"tl"),(W("su"),"prep"),(W("Esto"),"free"),(W("elegimos"),"born"),(W("quiénes"),"par"),(W("ni"),"raise"),(W("todo"),"infl"),(W("Entonces"),"pie")]
+        S["anim"]="anim2";S["crop"]=245
+        S["face_win"]=[(0,W("moverla")+0.5),(W("¿Qué")-0.3,dur+1)]
+        S["face"]=lambda t:max([ease((t-a)/.3)*(1-ease((t-b+.3)/.3)) for a,b in S["face_win"]]+[0])
     if i==3:
         T=[(0,"quote"),(when(ws,"Nuestra"),"chips"),(when(ws,"De",20),"env"),(when(ws,"Entonces"),"end")]
         S["chipt"]=[when(ws,"hablar"),when(ws,"cariño")-0.3,when(ws,"reaccionar"),when(ws,"decisiones")-.6]
@@ -365,7 +369,7 @@ def main(i):
     a=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f"{WORK}/cut{i}.mp4","-ar","8000","-ac","1","-f","f32le","-"],capture_output=True).stdout,np.float32)
     env=np.sqrt(np.convolve(a**2,np.ones(400)/400,"same"));env/=env.max()+1e-9
     S["vol"]=lambda t:float(env[min(len(env)-1,int(t*8000))])**.5
-    sty={1:styleD,2:styleB,3:styleC}[i]
+    sty={1:styleD,2:styleD,3:styleC}[i]
     out=f"{WORK}/silent{i}.mp4"
     FIN=os.environ.get("FINAL")=="1";KK=2 if FIN else 1
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{540*KK}x{960*KK}","-r","30","-i","-","-c:v","libx264","-preset","slow" if FIN else "veryfast","-crf","17" if FIN else "21","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
@@ -381,14 +385,14 @@ def main(i):
         img=sty(t,fr,ws,S).convert("RGBA")
         if FIN:
             img=img.resize((1080,1920),Image.LANCZOS)
-            if i==1 and S['face'](t)>=.999:
-                cam=Image.fromarray(cv2.cvtColor(fr_hi[370:1410],cv2.COLOR_BGR2RGB)).convert("RGBA");img.alpha_composite(cam,(0,880));ImageDraw.Draw(img,"RGBA").line([(0,880),(1080,880)],fill=GR,width=6)
+            if i in(1,2) and S['face'](t)>=.999:
+                c0=S.get('crop',185)*2;cam=Image.fromarray(cv2.cvtColor(fr_hi[c0:c0+1040],cv2.COLOR_BGR2RGB)).convert("RGBA");img.alpha_composite(cam,(0,880));ImageDraw.Draw(img,"RGBA").line([(0,880),(1080,880)],fill=GR,width=6)
         d=ImageDraw.Draw(img,"RGBA")
-        subs(d,ws,t,y=(int(lerp(690,470,S['face'](t))) if i==1 else (672 if i!=2 else 700)),size=34,k=KK)
+        subs(d,ws,t,y=(int(lerp(690,470,S['face'](t))) if i in(1,2) else (672 if i!=2 else 700)),size=34,k=KK)
         k=S["scene"](t)[0]
         if k!=prev:sfx(t,"pop" if i!=2 or fi>0 else "pop");prev=k
         p.stdin.write(np.asarray(img.convert("RGB")).tobytes())
-    if i==1:
+    if i in(1,2):
         sfx(dur+.05,'pop');NE=72
         for k in range(NE):
             import anim1
@@ -400,14 +404,14 @@ def main(i):
     p.stdin.close();p.wait()
     # sfx
     fl=["-i",f"{WORK}/cut{i}.mp4","-i",out];flt="";mix="[0:a]";nn=0
-    if i==1:flt="[0:a]apad=pad_dur=2.5[a0];";mix="[a0]"
+    if i in(1,2):flt="[0:a]apad=pad_dur=2.5[a0];";mix="[a0]"
     for t,kd in EV:
         if t<0.05:continue
         src="sine=f=1100:d=0.09,afade=t=out:st=0.03:d=0.06,volume=0.5" if kd=="pop" else "anoisesrc=d=0.4:c=pink,highpass=f=600,afade=t=in:d=.2,afade=t=out:st=.2:d=.2,volume=.4"
         fl+=["-f","lavfi","-i",src];nn+=1;flt+=f"[{nn+1}:a]adelay={int(t*1000)}|{int(t*1000)}[s{nn}];";mix+=f"[s{nn}]"
     flt+=f"{mix}amix=inputs={nn+1}:normalize=0,alimiter=limit=0.9[a]"
-    final=f"/home/user/Videos-master/maquetas_master/maqueta_{i}_{ {1:'D_animacion_pantalla_completa',2:'B_camara_circulo',3:'C_tipografia_cinetica'}[i]}.mp4"
-    if FIN:final="/home/user/Videos-master/final/video1_envejecer_1080x1920.mp4"
+    final=f"/home/user/Videos-master/maquetas_master/maqueta_{i}_{ {1:'D_animacion_pantalla_completa',2:'D_animacion_pantalla_completa',3:'C_tipografia_cinetica'}[i]}.mp4"
+    if FIN:final={1:"/home/user/Videos-master/final/video1_envejecer_1080x1920.mp4",2:"/home/user/Videos-master/final/video2_cerebro_1080x1920.mp4"}[i]
     subprocess.run(["ffmpeg","-v","error","-y"]+fl+["-filter_complex",flt,"-map","1:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-shortest",final],check=True)
     print(final,round(dur,1),len(EV))
 if __name__=="__main__":
