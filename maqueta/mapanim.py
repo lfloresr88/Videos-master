@@ -167,21 +167,21 @@ def make_map_sat(nframes, out, preview=None):
         ha = int(255 * _smooth((u - 0.04) / 0.12))
         if ha:
             x0 = 72
-            d.text((x0, 168), "MEDELLÍN", font=f_h, fill=(255, 255, 255, ha))
+            d.text((x0, 204), "MEDELLÍN", font=f_h, fill=(255, 255, 255, ha))
             w1 = d.textlength("MEDELLÍN", font=f_h)
             ax = x0 + w1 + 24
-            d.line([(ax, 186), (ax + 54, 186)], fill=(255, 255, 255, ha), width=3)
-            d.polygon([(ax + 54, 177), (ax + 70, 186), (ax + 54, 195)], fill=(255, 255, 255, ha))
-            d.text((ax + 94, 168), "SAN FÉLIX", font=f_h, fill=(255, 255, 255, ha))
+            d.line([(ax, 222), (ax + 54, 222)], fill=(255, 255, 255, ha), width=3)
+            d.polygon([(ax + 54, 213), (ax + 70, 222), (ax + 54, 231)], fill=(255, 255, 255, ha))
+            d.text((ax + 94, 204), "SAN FÉLIX", font=f_h, fill=(255, 255, 255, ha))
             km = KM_TOTAL * p
-            d.text((x0, 218), f"{km:4.1f}".strip(), font=f_k, fill=(255, 255, 255, ha))
+            d.text((x0, 254), f"{km:4.1f}".strip(), font=f_k, fill=(255, 255, 255, ha))
             kw = d.textlength(f"{km:4.1f}".strip(), font=f_k)
-            d.text((x0 + kw + 14, 276), "km", font=f_u, fill=(255, 255, 255, int(ha * .85)))
-            d.line([(x0, 350), (x0 + 360 * p, 350)], fill=(255, 255, 255, int(ha * .9)), width=4)
-            d.line([(x0, 350), (x0 + 360, 350)], fill=(255, 255, 255, int(ha * .25)), width=2)
+            d.text((x0 + kw + 14, 312), "km", font=f_u, fill=(255, 255, 255, int(ha * .85)))
+            d.line([(x0, 386), (x0 + 360 * p, 386)], fill=(255, 255, 255, int(ha * .9)), width=4)
+            d.line([(x0, 386), (x0 + 360, 386)], fill=(255, 255, 255, int(ha * .25)), width=2)
             ta = int(255 * _smooth((u - 0.62) / 0.14))
             if ta:
-                d.text((x0, 366), "≈ 1 h en carro", font=f_s, fill=(255, 255, 255, int(ta * .85)))
+                d.text((x0, 402), "≈ 1 h en carro", font=f_s, fill=(255, 255, 255, int(ta * .85)))
         # --- titulo final
         la = int(255 * _smooth((u - 0.82) / 0.12))
         if la:

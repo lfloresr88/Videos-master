@@ -6,31 +6,34 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Sub,Poppins SemiBold,30,&H00FFFFFF,&H00D9C9BC,&H00402008,&H70000000,0,0,0,0,100,100,0,0,1,3,1,2,30,30,190,1
+Style: Sub,Poppins ExtraBold,40,&H00FFFFFF,&H00D9C9BC,&H00402008,&H70000000,0,0,0,0,100,100,0,0,1,4,1,2,62,62,250,1
 Style: Mk,Poppins Medium,12,&H00FFFFFF,&H00FFFFFF,&H00402008,&HC8000000,0,0,0,0,100,100,0,0,3,2,0,7,8,8,10,1
 
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
-Dialogue: 1,0:00:00.00,0:00:03.20,Mk,,0,0,0,,E1 Gancho · DESPEGUE @12.4s · SFX: hit,whoosh,whoosh
-Dialogue: 1,0:00:03.20,0:00:08.67,Mk,,0,0,0,,E2 Mapa · MAPA ANIMADO · SFX: whoosh,whoosh,tick,hit
-Dialogue: 1,0:00:08.66,0:00:14.86,Mk,,0,0,0,,E3 Nublado/espera · VIDEO NUEVO @20.0s · SFX: whoosh
-Dialogue: 1,0:00:14.86,0:00:16.53,Mk,,0,0,0,,E3 Nublado/espera · TÚ A CÁMARA · SFX: whoosh
-Dialogue: 1,0:00:16.53,0:00:17.86,Mk,,0,0,0,,E3 Nublado/espera · TÚ A CÁMARA · SFX: whoosh
-Dialogue: 1,0:00:17.86,0:00:21.96,Mk,,0,0,0,,E3 Nublado/espera · FOTO 8 · SFX: whoosh,click
-Dialogue: 1,0:00:21.97,0:00:29.74,Mk,,0,0,0,,E4 Miedo a las alturas · TÚ A CÁMARA · SFX: whoosh
-Dialogue: 1,0:00:29.73,0:00:41.03,Mk,,0,0,0,,E5 Corrida al vacio · DESPEGUE @5.0s · SFX: whoosh,riser,whoosh
-Dialogue: 1,0:00:41.05,0:00:43.82,Mk,,0,0,0,,E6 Ya en el aire · DESPEGUE @21.0s · SFX: hit,whoosh
-Dialogue: 1,0:00:43.80,0:00:47.00,Mk,,0,0,0,,E7 Disfrutar · VUELO 1 @14s · SFX: whoosh
-Dialogue: 1,0:00:47.00,0:00:49.40,Mk,,0,0,0,,E7 Disfrutar · FOTO 5 · SFX: whoosh,click,whoosh
-Dialogue: 1,0:00:49.40,0:00:52.93,Mk,,0,0,0,,E7 Disfrutar · VUELO 2 @8s · SFX: whoosh,whoosh
-Dialogue: 1,0:00:52.95,0:00:56.55,Mk,,0,0,0,,E8 Miedo y felicidad · VUELO 2 @30s · SFX: whoosh,whoosh
-Dialogue: 1,0:00:56.55,0:01:00.38,Mk,,0,0,0,,E8 Miedo y felicidad · FOTO 3 · SFX: whoosh,click
-Dialogue: 1,0:01:00.38,0:01:04.75,Mk,,0,0,0,,E9 Aterrizar / orgullo · TÚ A CÁMARA
-Dialogue: 1,0:01:04.75,0:01:13.88,Mk,,0,0,0,,E9 Aterrizar / orgullo · TÚ A CÁMARA
-Dialogue: 1,0:01:13.88,0:01:19.48,Mk,,0,0,0,,E10 Desde el amor · TÚ A CÁMARA · SFX: whoosh
-Dialogue: 1,0:01:19.48,0:01:25.08,Mk,,0,0,0,,E10 Desde el amor · VUELO 1 @50s · SFX: whoosh,whoosh
-Dialogue: 1,0:01:25.08,0:01:30.78,Mk,,0,0,0,,E10 Desde el amor · VUELO 2 @38s · SFX: whoosh,whoosh
-Dialogue: 1,0:01:30.75,0:01:34.82,Mk,,0,0,0,,E11 Cierre · B-ROLL (leías hacia abajo) · SFX: whoosh,whoosh
-Dialogue: 1,0:01:34.82,0:01:37.12,Mk,,0,0,0,,E11 Cierre · B-ROLL (leías hacia abajo) · SFX: whoosh,whoosh
-Dialogue: 1,0:01:37.12,0:01:38.55,Mk,,0,0,0,,E11 Cierre · B-ROLL (leías hacia abajo) · SFX: whoosh
-Dialogue: 1,0:01:38.55,0:01:41.72,Mk,,0,0,0,,E11 Cierre · TÚ A CÁMARA
+Dialogue: 1,0:00:00.00,0:00:03.20,Mk,,0,0,0,,E1 Gancho · DESPEGUE @12.4s · SFX: heart,heart,heart,heart,heart,whoosh,whoosh
+Dialogue: 1,0:00:03.20,0:00:07.37,Mk,,0,0,0,,E2 Mapa · MAPA ANIMADO · SFX: whoosh,whoosh,tick,hit
+Dialogue: 1,0:00:07.36,0:00:13.56,Mk,,0,0,0,,E3 Nublado/espera · VIDEO NUEVO @20.0s · SFX: whoosh
+Dialogue: 1,0:00:13.56,0:00:15.23,Mk,,0,0,0,,E3 Nublado/espera · TÚ A CÁMARA · SFX: whoosh
+Dialogue: 1,0:00:15.23,0:00:16.56,Mk,,0,0,0,,E3 Nublado/espera · TÚ A CÁMARA · SFX: whoosh
+Dialogue: 1,0:00:16.56,0:00:20.66,Mk,,0,0,0,,E3 Nublado/espera · FOTO 8 · SFX: whoosh,click
+Dialogue: 1,0:00:20.67,0:00:28.44,Mk,,0,0,0,,E4 Miedo a las alturas · TÚ A CÁMARA · SFX: whoosh
+Dialogue: 1,0:00:28.43,0:00:39.73,Mk,,0,0,0,,E5 Corrida al vacio · DESPEGUE @5.0s · SFX: whoosh,riser,whoosh
+Dialogue: 1,0:00:39.75,0:00:42.52,Mk,,0,0,0,,E6 Ya en el aire · DESPEGUE @21.0s · SFX: hit,whoosh
+Dialogue: 1,0:00:42.50,0:00:45.70,Mk,,0,0,0,,E7 Disfrutar · VUELO 1 @14s · SFX: whoosh
+Dialogue: 1,0:00:45.70,0:00:48.10,Mk,,0,0,0,,E7 Disfrutar · FOTO 5 · SFX: whoosh,click,whoosh
+Dialogue: 1,0:00:48.10,0:00:51.63,Mk,,0,0,0,,E7 Disfrutar · VUELO 2 @8s · SFX: whoosh,whoosh
+Dialogue: 1,0:00:51.65,0:00:55.25,Mk,,0,0,0,,E8 Miedo y felicidad · VUELO 2 @30s · SFX: whoosh,whoosh
+Dialogue: 1,0:00:55.25,0:00:59.08,Mk,,0,0,0,,E8 Miedo y felicidad · FOTO 3 · SFX: whoosh,click
+Dialogue: 1,0:00:59.08,0:01:03.45,Mk,,0,0,0,,E9 Aterrizar / orgullo · TÚ A CÁMARA
+Dialogue: 1,0:01:03.45,0:01:05.81,Mk,,0,0,0,,E9 Aterrizar / orgullo · TÚ A CÁMARA
+Dialogue: 1,0:01:05.81,0:01:06.35,Mk,,0,0,0,,E9 Aterrizar / orgullo · TÚ A CÁMARA
+Dialogue: 1,0:01:06.35,0:01:08.05,Mk,,0,0,0,,E9 Aterrizar / orgullo · TÚ A CÁMARA
+Dialogue: 1,0:01:08.05,0:01:12.58,Mk,,0,0,0,,E9 Aterrizar / orgullo · TÚ A CÁMARA
+Dialogue: 1,0:01:12.58,0:01:18.18,Mk,,0,0,0,,E10 Desde el amor · TÚ A CÁMARA · SFX: whoosh
+Dialogue: 1,0:01:18.18,0:01:23.78,Mk,,0,0,0,,E10 Desde el amor · VUELO 1 @50s · SFX: whoosh,whoosh
+Dialogue: 1,0:01:23.78,0:01:29.48,Mk,,0,0,0,,E10 Desde el amor · VUELO 2 @38s · SFX: whoosh,whoosh
+Dialogue: 1,0:01:29.45,0:01:33.52,Mk,,0,0,0,,E11 Cierre · B-ROLL (leías hacia abajo) · SFX: whoosh,whoosh
+Dialogue: 1,0:01:33.52,0:01:35.82,Mk,,0,0,0,,E11 Cierre · B-ROLL (leías hacia abajo) · SFX: whoosh
+Dialogue: 1,0:01:35.82,0:01:36.19,Mk,,0,0,0,,E11 Cierre · B-ROLL (leías hacia abajo)
+Dialogue: 1,0:01:36.19,0:01:40.42,Mk,,0,0,0,,E11 Cierre · TÚ A CÁMARA

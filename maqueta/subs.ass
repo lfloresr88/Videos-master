@@ -6,132 +6,144 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Sub,Poppins SemiBold,30,&H00FFFFFF,&H00D9C9BC,&H00402008,&H70000000,0,0,0,0,100,100,0,0,1,3,1,2,30,30,190,1
+Style: Sub,Poppins ExtraBold,40,&H00FFFFFF,&H00D9C9BC,&H00402008,&H70000000,0,0,0,0,100,100,0,0,1,4,1,2,62,62,250,1
 Style: Mk,Poppins Medium,12,&H00FFFFFF,&H00FFFFFF,&H00402008,&HC8000000,0,0,0,0,100,100,0,0,3,2,0,7,8,8,10,1
 
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 Dialogue: 0,0:00:00.00,0:00:00.84,Sub,,0,0,0,,{\fad(40,40)}{\k40}Me {\k47}lanzé {\k10}en
-Dialogue: 0,0:00:00.86,0:00:02.10,Sub,,0,0,0,,{\fad(40,40)}{\k47}parapente {\k46}y {\k32}esto
-Dialogue: 0,0:00:02.12,0:00:02.46,Sub,,0,0,0,,{\fad(40,40)}{\k17}fue {\k10}lo {\k8}que
-Dialogue: 0,0:00:02.48,0:00:03.20,Sub,,0,0,0,,{\fad(40,40)}{\k14}me {\k28}pasó.
-Dialogue: 0,0:00:03.90,0:00:04.56,Sub,,0,0,0,,{\fad(40,40)}{\k58}Hace {\k14}unos {\k25}días
-Dialogue: 0,0:00:04.58,0:00:05.00,Sub,,0,0,0,,{\fad(40,40)}{\k29}fui {\k8}a {\k8}las
-Dialogue: 0,0:00:05.02,0:00:05.54,Sub,,0,0,0,,{\fad(40,40)}{\k33}montañas {\k9}de {\k10}San
-Dialogue: 0,0:00:05.56,0:00:06.34,Sub,,0,0,0,,{\fad(40,40)}{\k33}Félix {\k32}a {\k13}una
-Dialogue: 0,0:00:06.36,0:00:06.66,Sub,,0,0,0,,{\fad(40,40)}{\k16}hora {\k12}de {\k8}la
-Dialogue: 0,0:00:06.68,0:00:07.66,Sub,,0,0,0,,{\fad(40,40)}{\k24}ciudad {\k17}de {\k40}Medellín
-Dialogue: 0,0:00:08.66,0:00:09.30,Sub,,0,0,0,,{\fad(40,40)}{\k29}El {\k8}día {\k33}comenzó
-Dialogue: 0,0:00:09.32,0:00:10.14,Sub,,0,0,0,,{\fad(40,40)}{\k17}súper {\k51}tranquilo,
-Dialogue: 0,0:00:10.16,0:00:10.64,Sub,,0,0,0,,{\fad(40,40)}{\k12}estaba {\k37}bastante
-Dialogue: 0,0:00:10.66,0:00:11.56,Sub,,0,0,0,,{\fad(40,40)}{\k53}nublado {\k28}y {\k10}nos
-Dialogue: 0,0:00:11.58,0:00:11.92,Sub,,0,0,0,,{\fad(40,40)}{\k25}dijeron {\k10}que
-Dialogue: 0,0:00:11.94,0:00:12.42,Sub,,0,0,0,,{\fad(40,40)}{\k30}teníamos {\k19}que
-Dialogue: 0,0:00:12.44,0:00:13.50,Sub,,0,0,0,,{\fad(40,40)}{\k35}esperar {\k37}un {\k33}rato
-Dialogue: 0,0:00:13.52,0:00:14.00,Sub,,0,0,0,,{\fad(40,40)}{\k16}hasta {\k16}que {\k17}se
-Dialogue: 0,0:00:14.02,0:00:14.72,Sub,,0,0,0,,{\fad(40,40)}{\k53}despejara.
-Dialogue: 0,0:00:14.90,0:00:16.24,Sub,,0,0,0,,{\fad(40,40)}{\k50}Todo {\k51}súper {\k33}bien
-Dialogue: 0,0:00:16.26,0:00:16.51,Sub,,0,0,0,,{\fad(40,40)}{\k65}hasta
-Dialogue: 0,0:00:16.82,0:00:17.30,Sub,,0,0,0,,{\fad(40,40)}{\k19}que {\k17}llegó {\k12}el
-Dialogue: 0,0:00:17.32,0:00:18.18,Sub,,0,0,0,,{\fad(40,40)}{\k23}momento {\k26}de {\k37}ponerse
-Dialogue: 0,0:00:18.20,0:00:19.00,Sub,,0,0,0,,{\fad(40,40)}{\k14}los {\k55}implementos {\k12}de
-Dialogue: 0,0:00:19.02,0:00:20.12,Sub,,0,0,0,,{\fad(40,40)}{\k44}seguridad {\k51}y {\k16}yo
-Dialogue: 0,0:00:20.14,0:00:20.72,Sub,,0,0,0,,{\fad(40,40)}{\k19}dije {\k21}como {\k17}que
-Dialogue: 0,0:00:20.74,0:00:21.34,Sub,,0,0,0,,{\fad(40,40)}{\k17}y {\k28}esto {\k16}va
-Dialogue: 0,0:00:21.36,0:00:21.97,Sub,,0,0,0,,{\fad(40,40)}{\k8}a {\k33}pasar.
-Dialogue: 0,0:00:21.97,0:00:22.55,Sub,,0,0,0,,{\fad(40,40)}{\k52}Para {\k15}quienes {\k17}no
-Dialogue: 0,0:00:22.57,0:00:23.55,Sub,,0,0,0,,{\fad(40,40)}{\k8}me {\k56}conocen {\k35}yo
-Dialogue: 0,0:00:23.57,0:00:24.43,Sub,,0,0,0,,{\fad(40,40)}{\k17}le {\k25}tengo {\k44}un
-Dialogue: 0,0:00:24.45,0:00:25.05,Sub,,0,0,0,,{\fad(40,40)}{\k25}poco {\k20}de {\k15}miedo
-Dialogue: 0,0:00:25.07,0:00:25.69,Sub,,0,0,0,,{\fad(40,40)}{\k10}a {\k8}las {\k46}alturas
-Dialogue: 0,0:00:25.71,0:00:26.69,Sub,,0,0,0,,{\fad(40,40)}{\k53}y {\k34}esto {\k11}de
-Dialogue: 0,0:00:26.71,0:00:27.69,Sub,,0,0,0,,{\fad(40,40)}{\k60}lanzarse {\k28}si {\k11}el
-Dialogue: 0,0:00:27.71,0:00:28.67,Sub,,0,0,0,,{\fad(40,40)}{\k53}vacío {\k32}no {\k11}es
-Dialogue: 0,0:00:28.69,0:00:29.15,Sub,,0,0,0,,{\fad(40,40)}{\k32}jugadera {\k16}de
-Dialogue: 0,0:00:29.17,0:00:29.73,Sub,,0,0,0,,{\fad(40,40)}{\k39}carrito.
-Dialogue: 0,0:00:29.86,0:00:30.56,Sub,,0,0,0,,{\fad(40,40)}{\k48}Comenzamos {\k24}a
-Dialogue: 0,0:00:30.58,0:00:31.36,Sub,,0,0,0,,{\fad(40,40)}{\k27}correr {\k34}porque {\k17}el
-Dialogue: 0,0:00:31.38,0:00:32.04,Sub,,0,0,0,,{\fad(40,40)}{\k32}instructor {\k35}dice
-Dialogue: 0,0:00:32.06,0:00:33.66,Sub,,0,0,0,,{\fad(40,40)}{\k85}corre {\k50}corre {\k25}corre
-Dialogue: 0,0:00:33.68,0:00:34.16,Sub,,0,0,0,,{\fad(40,40)}{\k32}corre
-Dialogue: 0,0:00:34.34,0:00:35.66,Sub,,0,0,0,,{\fad(40,40)}{\k48}es {\k32}una {\k53}corrida
-Dialogue: 0,0:00:35.68,0:00:36.62,Sub,,0,0,0,,{\fad(40,40)}{\k33}hacia {\k22}el {\k39}vacío
-Dialogue: 0,0:00:36.64,0:00:36.98,Sub,,0,0,0,,{\fad(40,40)}{\k11}o {\k8}sea {\k20}como
-Dialogue: 0,0:00:37.00,0:00:37.54,Sub,,0,0,0,,{\fad(40,40)}{\k10}le {\k33}explicas {\k12}a
-Dialogue: 0,0:00:37.56,0:00:38.28,Sub,,0,0,0,,{\fad(40,40)}{\k8}tu {\k32}cabeza {\k53}que
-Dialogue: 0,0:00:38.48,0:00:39.58,Sub,,0,0,0,,{\fad(40,40)}{\k21}vas {\k64}corriendo {\k40}y
-Dialogue: 0,0:00:39.79,0:00:40.15,Sub,,0,0,0,,{\fad(40,40)}{\k12}que {\k14}vas {\k11}a
-Dialogue: 0,0:00:40.17,0:00:41.05,Sub,,0,0,0,,{\fad(40,40)}{\k21}saltar {\k12}al {\k37}vacío
-Dialogue: 0,0:00:41.05,0:00:41.43,Sub,,0,0,0,,{\fad(40,40)}{\k51}Hasta {\k14}que
-Dialogue: 0,0:00:41.45,0:00:42.40,Sub,,0,0,0,,{\fad(40,40)}{\k29}finalmente {\k60}pasó,
-Dialogue: 0,0:00:42.57,0:00:43.25,Sub,,0,0,0,,{\fad(40,40)}{\k21}ya {\k35}estábamos {\k14}en
-Dialogue: 0,0:00:43.27,0:00:43.80,Sub,,0,0,0,,{\fad(40,40)}{\k12}el {\k20}aire.
-Dialogue: 0,0:00:43.80,0:00:44.44,Sub,,0,0,0,,{\fad(40,40)}{\k51}Lo {\k35}curioso {\k8}es
-Dialogue: 0,0:00:44.46,0:00:45.24,Sub,,0,0,0,,{\fad(40,40)}{\k15}que {\k18}el {\k45}miedo
-Dialogue: 0,0:00:45.26,0:00:46.88,Sub,,0,0,0,,{\fad(40,40)}{\k62}no {\k82}desapareció,
-Dialogue: 0,0:00:46.97,0:00:47.77,Sub,,0,0,0,,{\fad(40,40)}{\k17}el {\k23}miedo {\k40}seguía
-Dialogue: 0,0:00:47.79,0:00:49.15,Sub,,0,0,0,,{\fad(40,40)}{\k23}ahí {\k38}pero {\k75}comencé
-Dialogue: 0,0:00:49.17,0:00:50.16,Sub,,0,0,0,,{\fad(40,40)}{\k10}a {\k59}disfrutar
-Dialogue: 0,0:00:50.17,0:00:51.37,Sub,,0,0,0,,{\fad(40,40)}{\k51}del {\k51}entorno {\k21}de
-Dialogue: 0,0:00:51.39,0:00:52.29,Sub,,0,0,0,,{\fad(40,40)}{\k10}las {\k75}montañas,
-Dialogue: 0,0:00:52.31,0:00:52.95,Sub,,0,0,0,,{\fad(40,40)}{\k8}de {\k9}la {\k34}ciudad,
-Dialogue: 0,0:00:52.95,0:00:53.77,Sub,,0,0,0,,{\fad(40,40)}{\k64}Era {\k14}una {\k48}sensación
-Dialogue: 0,0:00:53.79,0:00:54.33,Sub,,0,0,0,,{\fad(40,40)}{\k56}bastante
-Dialogue: 0,0:00:54.35,0:00:55.63,Sub,,0,0,0,,{\fad(40,40)}{\k65}particular {\k64}porque
-Dialogue: 0,0:00:55.65,0:00:55.95,Sub,,0,0,0,,{\fad(40,40)}{\k31}estaba
-Dialogue: 0,0:00:55.97,0:00:57.16,Sub,,0,0,0,,{\fad(40,40)}{\k90}experimentando
-Dialogue: 0,0:00:57.27,0:00:58.85,Sub,,0,0,0,,{\fad(40,40)}{\k65}miedo {\k54}pero {\k42}también
-Dialogue: 0,0:00:58.87,0:00:59.81,Sub,,0,0,0,,{\fad(40,40)}{\k71}felicidad {\k18}a {\k8}la
-Dialogue: 0,0:00:59.83,0:01:00.38,Sub,,0,0,0,,{\fad(40,40)}{\k31}vez.
-Dialogue: 0,0:01:00.38,0:01:01.13,Sub,,0,0,0,,{\fad(40,40)}{\k65}Pero {\k43}lo {\k10}que
-Dialogue: 0,0:01:01.15,0:01:01.91,Sub,,0,0,0,,{\fad(40,40)}{\k23}más {\k18}me {\k35}gustó
-Dialogue: 0,0:01:01.93,0:01:02.15,Sub,,0,0,0,,{\fad(40,40)}{\k10}de {\k13}esta
-Dialogue: 0,0:01:02.17,0:01:03.23,Sub,,0,0,0,,{\fad(40,40)}{\k59}experiencia {\k48}fue
-Dialogue: 0,0:01:03.25,0:01:04.60,Sub,,0,0,0,,{\fad(40,40)}{\k34}cuando {\k83}aterrizamos
-Dialogue: 0,0:01:04.93,0:01:05.47,Sub,,0,0,0,,{\fad(40,40)}{\k19}cuando {\k21}estaba {\k14}en
-Dialogue: 0,0:01:05.49,0:01:06.15,Sub,,0,0,0,,{\fad(40,40)}{\k29}tierra {\k12}y {\k25}estaba
-Dialogue: 0,0:01:06.17,0:01:06.89,Sub,,0,0,0,,{\fad(40,40)}{\k37}seguro {\k16}yo {\k19}dije
-Dialogue: 0,0:01:06.91,0:01:07.13,Sub,,0,0,0,,{\fad(40,40)}{\k59}hey,
-Dialogue: 0,0:01:07.63,0:01:08.28,Sub,,0,0,0,,{\fad(40,40)}{\k31}estoy {\k48}súper
-Dialogue: 0,0:01:08.30,0:01:09.12,Sub,,0,0,0,,{\fad(40,40)}{\k50}orgulloso {\k21}de {\k11}ti
-Dialogue: 0,0:01:09.14,0:01:09.35,Sub,,0,0,0,,{\fad(40,40)}{\k71}porque
-Dialogue: 0,0:01:10.12,0:01:11.00,Sub,,0,0,0,,{\fad(40,40)}{\k43}enfrentaste {\k31}uno {\k14}de
-Dialogue: 0,0:01:11.02,0:01:11.54,Sub,,0,0,0,,{\fad(40,40)}{\k9}los {\k24}miedos {\k19}más
-Dialogue: 0,0:01:11.56,0:01:12.38,Sub,,0,0,0,,{\fad(40,40)}{\k28}grandes {\k19}que {\k36}tenías
-Dialogue: 0,0:01:12.40,0:01:12.80,Sub,,0,0,0,,{\fad(40,40)}{\k21}que {\k12}era {\k8}el
-Dialogue: 0,0:01:12.82,0:01:13.16,Sub,,0,0,0,,{\fad(40,40)}{\k15}miedo {\k12}a {\k8}las
-Dialogue: 0,0:01:13.18,0:01:13.88,Sub,,0,0,0,,{\fad(40,40)}{\k43}alturas.
-Dialogue: 0,0:01:13.88,0:01:14.19,Sub,,0,0,0,,{\fad(40,40)}{\k43}Y {\k13}no
-Dialogue: 0,0:01:14.21,0:01:15.01,Sub,,0,0,0,,{\fad(40,40)}{\k52}necesariamente {\k29}por
-Dialogue: 0,0:01:15.03,0:01:15.63,Sub,,0,0,0,,{\fad(40,40)}{\k50}lanzarme {\k12}en
-Dialogue: 0,0:01:15.65,0:01:16.96,Sub,,0,0,0,,{\fad(40,40)}{\k42}parapente {\k41}sino {\k46}la
-Dialogue: 0,0:01:17.07,0:01:17.79,Sub,,0,0,0,,{\fad(40,40)}{\k35}forma {\k15}en {\k21}como
-Dialogue: 0,0:01:17.81,0:01:18.87,Sub,,0,0,0,,{\fad(40,40)}{\k48}decidí {\k59}enfrentar
-Dialogue: 0,0:01:18.89,0:01:19.64,Sub,,0,0,0,,{\fad(40,40)}{\k18}ese {\k40}miedo
-Dialogue: 0,0:01:19.82,0:01:20.40,Sub,,0,0,0,,{\fad(40,40)}{\k24}como {\k13}que {\k21}bueno
-Dialogue: 0,0:01:20.42,0:01:20.80,Sub,,0,0,0,,{\fad(40,40)}{\k18}esto {\k15}va {\k8}a
-Dialogue: 0,0:01:20.82,0:01:21.32,Sub,,0,0,0,,{\fad(40,40)}{\k24}pasar {\k40}y
-Dialogue: 0,0:01:21.58,0:01:22.28,Sub,,0,0,0,,{\fad(40,40)}{\k28}vamos {\k15}a {\k28}hacerlo
-Dialogue: 0,0:01:22.30,0:01:22.64,Sub,,0,0,0,,{\fad(40,40)}{\k65}desde
-Dialogue: 0,0:01:22.90,0:01:23.48,Sub,,0,0,0,,{\fad(40,40)}{\k20}el {\k19}amor,
-Dialogue: 0,0:01:23.50,0:01:23.90,Sub,,0,0,0,,{\fad(40,40)}{\k8}vamos {\k8}a {\k25}hacerlo
-Dialogue: 0,0:01:23.92,0:01:25.34,Sub,,0,0,0,,{\fad(40,40)}{\k58}con {\k47}cariño {\k37}porque
-Dialogue: 0,0:01:25.36,0:01:26.54,Sub,,0,0,0,,{\fad(40,40)}{\k41}esto {\k66}va {\k11}a
-Dialogue: 0,0:01:26.56,0:01:27.24,Sub,,0,0,0,,{\fad(40,40)}{\k58}suceder {\k40}y
-Dialogue: 0,0:01:27.46,0:01:28.10,Sub,,0,0,0,,{\fad(40,40)}{\k30}quiero {\k15}que {\k20}sea
-Dialogue: 0,0:01:28.12,0:01:28.74,Sub,,0,0,0,,{\fad(40,40)}{\k21}de {\k8}la {\k34}manera
-Dialogue: 0,0:01:28.76,0:01:29.05,Sub,,0,0,0,,{\fad(40,40)}{\k53}más
-Dialogue: 0,0:01:29.50,0:01:30.75,Sub,,0,0,0,,{\fad(40,40)}{\k47}tranquila {\k52}posible.
-Dialogue: 0,0:01:30.75,0:01:31.46,Sub,,0,0,0,,{\fad(40,40)}{\k69}Y {\k36}quizás {\k17}de
-Dialogue: 0,0:01:31.48,0:01:32.10,Sub,,0,0,0,,{\fad(40,40)}{\k18}eso {\k12}se {\k34}trata
-Dialogue: 0,0:01:32.12,0:01:32.98,Sub,,0,0,0,,{\fad(40,40)}{\k41}de {\k28}aprender {\k18}a
-Dialogue: 0,0:01:33.00,0:01:33.76,Sub,,0,0,0,,{\fad(40,40)}{\k59}relacionarnos {\k18}con
-Dialogue: 0,0:01:33.78,0:01:34.73,Sub,,0,0,0,,{\fad(40,40)}{\k24}nuestros {\k71}miedos
-Dialogue: 0,0:01:35.20,0:01:35.80,Sub,,0,0,0,,{\fad(40,40)}{\k20}el {\k23}amor {\k18}y
-Dialogue: 0,0:01:35.82,0:01:36.18,Sub,,0,0,0,,{\fad(40,40)}{\k8}no {\k15}desde {\k13}la
-Dialogue: 0,0:01:36.20,0:01:37.12,Sub,,0,0,0,,{\fad(40,40)}{\k84}exigencia {\k46}de
-Dialogue: 0,0:01:37.39,0:01:38.15,Sub,,0,0,0,,{\fad(40,40)}{\k39}entender {\k38}que
-Dialogue: 0,0:01:38.17,0:01:38.97,Sub,,0,0,0,,{\fad(40,40)}{\k37}podemos {\k43}sentir
-Dialogue: 0,0:01:38.98,0:01:40.00,Sub,,0,0,0,,{\fad(40,40)}{\k47}miedo {\k36}y {\k19}aún
-Dialogue: 0,0:01:40.02,0:01:41.16,Sub,,0,0,0,,{\fad(40,40)}{\k36}así {\k61}disfrutar {\k18}de
-Dialogue: 0,0:01:41.18,0:01:41.72,Sub,,0,0,0,,{\fad(40,40)}{\k9}la {\k24}vida.
+Dialogue: 0,0:00:00.86,0:00:01.75,Sub,,0,0,0,,{\fad(40,40)}{\k47}parapente {\k40}y
+Dialogue: 0,0:00:01.80,0:00:02.38,Sub,,0,0,0,,{\fad(40,40)}{\k32}esto {\k17}fue {\k10}lo
+Dialogue: 0,0:00:02.40,0:00:03.20,Sub,,0,0,0,,{\fad(40,40)}{\k8}que {\k14}me {\k28}pasó.
+Dialogue: 0,0:00:03.45,0:00:04.11,Sub,,0,0,0,,{\fad(40,40)}{\k58}Hace {\k14}unos {\k25}días
+Dialogue: 0,0:00:04.13,0:00:04.55,Sub,,0,0,0,,{\fad(40,40)}{\k29}fui {\k8}a {\k8}las
+Dialogue: 0,0:00:04.57,0:00:05.09,Sub,,0,0,0,,{\fad(40,40)}{\k33}montañas {\k9}de {\k10}San
+Dialogue: 0,0:00:05.11,0:00:05.89,Sub,,0,0,0,,{\fad(40,40)}{\k33}Félix {\k32}a {\k13}una
+Dialogue: 0,0:00:05.91,0:00:06.21,Sub,,0,0,0,,{\fad(40,40)}{\k16}hora {\k12}de {\k8}la
+Dialogue: 0,0:00:06.23,0:00:06.63,Sub,,0,0,0,,{\fad(40,40)}{\k24}ciudad {\k17}de
+Dialogue: 0,0:00:06.65,0:00:07.21,Sub,,0,0,0,,{\fad(40,40)}{\k40}Medellín
+Dialogue: 0,0:00:07.36,0:00:08.00,Sub,,0,0,0,,{\fad(40,40)}{\k29}El {\k8}día {\k33}comenzó
+Dialogue: 0,0:00:08.02,0:00:08.18,Sub,,0,0,0,,{\fad(40,40)}{\k17}súper
+Dialogue: 0,0:00:08.20,0:00:08.84,Sub,,0,0,0,,{\fad(40,40)}{\k51}tranquilo,
+Dialogue: 0,0:00:08.86,0:00:09.34,Sub,,0,0,0,,{\fad(40,40)}{\k12}estaba {\k37}bastante
+Dialogue: 0,0:00:09.36,0:00:10.26,Sub,,0,0,0,,{\fad(40,40)}{\k53}nublado {\k28}y {\k10}nos
+Dialogue: 0,0:00:10.28,0:00:10.62,Sub,,0,0,0,,{\fad(40,40)}{\k25}dijeron {\k10}que
+Dialogue: 0,0:00:10.64,0:00:11.12,Sub,,0,0,0,,{\fad(40,40)}{\k30}teníamos {\k19}que
+Dialogue: 0,0:00:11.14,0:00:12.20,Sub,,0,0,0,,{\fad(40,40)}{\k35}esperar {\k37}un {\k33}rato
+Dialogue: 0,0:00:12.22,0:00:12.70,Sub,,0,0,0,,{\fad(40,40)}{\k16}hasta {\k16}que {\k17}se
+Dialogue: 0,0:00:12.72,0:00:13.42,Sub,,0,0,0,,{\fad(40,40)}{\k53}despejara.
+Dialogue: 0,0:00:13.60,0:00:14.94,Sub,,0,0,0,,{\fad(40,40)}{\k50}Todo {\k51}súper {\k33}bien
+Dialogue: 0,0:00:14.96,0:00:15.21,Sub,,0,0,0,,{\fad(40,40)}{\k65}hasta
+Dialogue: 0,0:00:15.52,0:00:16.00,Sub,,0,0,0,,{\fad(40,40)}{\k19}que {\k17}llegó {\k12}el
+Dialogue: 0,0:00:16.02,0:00:16.50,Sub,,0,0,0,,{\fad(40,40)}{\k23}momento {\k26}de
+Dialogue: 0,0:00:16.52,0:00:17.02,Sub,,0,0,0,,{\fad(40,40)}{\k37}ponerse {\k14}los
+Dialogue: 0,0:00:17.04,0:00:17.70,Sub,,0,0,0,,{\fad(40,40)}{\k55}implementos {\k12}de
+Dialogue: 0,0:00:17.72,0:00:18.82,Sub,,0,0,0,,{\fad(40,40)}{\k44}seguridad {\k51}y {\k16}yo
+Dialogue: 0,0:00:18.84,0:00:19.42,Sub,,0,0,0,,{\fad(40,40)}{\k19}dije {\k21}como {\k17}que
+Dialogue: 0,0:00:19.44,0:00:20.04,Sub,,0,0,0,,{\fad(40,40)}{\k17}y {\k28}esto {\k16}va
+Dialogue: 0,0:00:20.06,0:00:20.67,Sub,,0,0,0,,{\fad(40,40)}{\k8}a {\k33}pasar.
+Dialogue: 0,0:00:20.67,0:00:21.25,Sub,,0,0,0,,{\fad(40,40)}{\k52}Para {\k15}quienes {\k17}no
+Dialogue: 0,0:00:21.27,0:00:22.25,Sub,,0,0,0,,{\fad(40,40)}{\k8}me {\k56}conocen {\k35}yo
+Dialogue: 0,0:00:22.27,0:00:23.13,Sub,,0,0,0,,{\fad(40,40)}{\k17}le {\k25}tengo {\k44}un
+Dialogue: 0,0:00:23.15,0:00:23.75,Sub,,0,0,0,,{\fad(40,40)}{\k25}poco {\k20}de {\k15}miedo
+Dialogue: 0,0:00:23.77,0:00:24.39,Sub,,0,0,0,,{\fad(40,40)}{\k10}a {\k8}las {\k46}alturas
+Dialogue: 0,0:00:24.41,0:00:25.39,Sub,,0,0,0,,{\fad(40,40)}{\k53}y {\k34}esto {\k11}de
+Dialogue: 0,0:00:25.41,0:00:26.39,Sub,,0,0,0,,{\fad(40,40)}{\k60}lanzarse {\k28}si {\k11}el
+Dialogue: 0,0:00:26.41,0:00:27.37,Sub,,0,0,0,,{\fad(40,40)}{\k53}vacío {\k32}no {\k11}es
+Dialogue: 0,0:00:27.39,0:00:27.85,Sub,,0,0,0,,{\fad(40,40)}{\k32}jugadera {\k16}de
+Dialogue: 0,0:00:27.87,0:00:28.43,Sub,,0,0,0,,{\fad(40,40)}{\k39}carrito.
+Dialogue: 0,0:00:28.56,0:00:29.26,Sub,,0,0,0,,{\fad(40,40)}{\k48}Comenzamos {\k24}a
+Dialogue: 0,0:00:29.28,0:00:29.88,Sub,,0,0,0,,{\fad(40,40)}{\k27}correr {\k34}porque
+Dialogue: 0,0:00:29.90,0:00:30.38,Sub,,0,0,0,,{\fad(40,40)}{\k17}el {\k32}instructor
+Dialogue: 0,0:00:30.40,0:00:31.41,Sub,,0,0,0,,{\fad(40,40)}{\k35}dice {\k64}corre
+Dialogue: 0,0:00:31.62,0:00:32.36,Sub,,0,0,0,,{\fad(40,40)}{\k50}corre {\k25}corre
+Dialogue: 0,0:00:32.38,0:00:32.86,Sub,,0,0,0,,{\fad(40,40)}{\k32}corre
+Dialogue: 0,0:00:33.04,0:00:34.36,Sub,,0,0,0,,{\fad(40,40)}{\k48}es {\k32}una {\k53}corrida
+Dialogue: 0,0:00:34.38,0:00:35.32,Sub,,0,0,0,,{\fad(40,40)}{\k33}hacia {\k22}el {\k39}vacío
+Dialogue: 0,0:00:35.34,0:00:35.68,Sub,,0,0,0,,{\fad(40,40)}{\k11}o {\k8}sea {\k20}como
+Dialogue: 0,0:00:35.70,0:00:36.24,Sub,,0,0,0,,{\fad(40,40)}{\k10}le {\k33}explicas {\k12}a
+Dialogue: 0,0:00:36.26,0:00:36.98,Sub,,0,0,0,,{\fad(40,40)}{\k8}tu {\k32}cabeza {\k53}que
+Dialogue: 0,0:00:37.18,0:00:38.28,Sub,,0,0,0,,{\fad(40,40)}{\k21}vas {\k64}corriendo {\k40}y
+Dialogue: 0,0:00:38.49,0:00:38.85,Sub,,0,0,0,,{\fad(40,40)}{\k12}que {\k14}vas {\k11}a
+Dialogue: 0,0:00:38.87,0:00:39.75,Sub,,0,0,0,,{\fad(40,40)}{\k21}saltar {\k12}al {\k37}vacío
+Dialogue: 0,0:00:39.75,0:00:40.13,Sub,,0,0,0,,{\fad(40,40)}{\k51}Hasta {\k14}que
+Dialogue: 0,0:00:40.15,0:00:40.43,Sub,,0,0,0,,{\fad(40,40)}{\k29}finalmente
+Dialogue: 0,0:00:40.45,0:00:41.10,Sub,,0,0,0,,{\fad(40,40)}{\k60}pasó,
+Dialogue: 0,0:00:41.27,0:00:41.95,Sub,,0,0,0,,{\fad(40,40)}{\k21}ya {\k35}estábamos {\k14}en
+Dialogue: 0,0:00:41.97,0:00:42.50,Sub,,0,0,0,,{\fad(40,40)}{\k12}el {\k20}aire.
+Dialogue: 0,0:00:42.50,0:00:43.14,Sub,,0,0,0,,{\fad(40,40)}{\k51}Lo {\k35}curioso {\k8}es
+Dialogue: 0,0:00:43.16,0:00:43.94,Sub,,0,0,0,,{\fad(40,40)}{\k15}que {\k18}el {\k45}miedo
+Dialogue: 0,0:00:43.96,0:00:45.58,Sub,,0,0,0,,{\fad(40,40)}{\k62}no {\k82}desapareció,
+Dialogue: 0,0:00:45.67,0:00:46.47,Sub,,0,0,0,,{\fad(40,40)}{\k17}el {\k23}miedo {\k40}seguía
+Dialogue: 0,0:00:46.49,0:00:47.09,Sub,,0,0,0,,{\fad(40,40)}{\k23}ahí {\k38}pero
+Dialogue: 0,0:00:47.11,0:00:47.95,Sub,,0,0,0,,{\fad(40,40)}{\k75}comencé {\k10}a
+Dialogue: 0,0:00:47.97,0:00:48.86,Sub,,0,0,0,,{\fad(40,40)}{\k59}disfrutar
+Dialogue: 0,0:00:48.87,0:00:50.07,Sub,,0,0,0,,{\fad(40,40)}{\k51}del {\k51}entorno {\k21}de
+Dialogue: 0,0:00:50.09,0:00:50.99,Sub,,0,0,0,,{\fad(40,40)}{\k10}las {\k75}montañas,
+Dialogue: 0,0:00:51.01,0:00:51.65,Sub,,0,0,0,,{\fad(40,40)}{\k8}de {\k9}la {\k34}ciudad,
+Dialogue: 0,0:00:51.65,0:00:51.99,Sub,,0,0,0,,{\fad(40,40)}{\k64}Era {\k14}una
+Dialogue: 0,0:00:52.01,0:00:52.47,Sub,,0,0,0,,{\fad(40,40)}{\k48}sensación
+Dialogue: 0,0:00:52.49,0:00:53.03,Sub,,0,0,0,,{\fad(40,40)}{\k56}bastante
+Dialogue: 0,0:00:53.05,0:00:53.69,Sub,,0,0,0,,{\fad(40,40)}{\k65}particular
+Dialogue: 0,0:00:53.71,0:00:54.65,Sub,,0,0,0,,{\fad(40,40)}{\k64}porque {\k31}estaba
+Dialogue: 0,0:00:54.67,0:00:55.86,Sub,,0,0,0,,{\fad(40,40)}{\k90}experimentando
+Dialogue: 0,0:00:55.97,0:00:57.13,Sub,,0,0,0,,{\fad(40,40)}{\k65}miedo {\k54}pero
+Dialogue: 0,0:00:57.15,0:00:57.55,Sub,,0,0,0,,{\fad(40,40)}{\k42}también
+Dialogue: 0,0:00:57.57,0:00:58.51,Sub,,0,0,0,,{\fad(40,40)}{\k71}felicidad {\k18}a {\k8}la
+Dialogue: 0,0:00:58.53,0:00:59.08,Sub,,0,0,0,,{\fad(40,40)}{\k31}vez.
+Dialogue: 0,0:00:59.08,0:00:59.83,Sub,,0,0,0,,{\fad(40,40)}{\k65}Pero {\k43}lo {\k10}que
+Dialogue: 0,0:00:59.85,0:01:00.61,Sub,,0,0,0,,{\fad(40,40)}{\k23}más {\k18}me {\k35}gustó
+Dialogue: 0,0:01:00.63,0:01:00.85,Sub,,0,0,0,,{\fad(40,40)}{\k10}de {\k13}esta
+Dialogue: 0,0:01:00.87,0:01:01.93,Sub,,0,0,0,,{\fad(40,40)}{\k59}experiencia {\k48}fue
+Dialogue: 0,0:01:01.95,0:01:02.27,Sub,,0,0,0,,{\fad(40,40)}{\k34}cuando
+Dialogue: 0,0:01:02.29,0:01:03.30,Sub,,0,0,0,,{\fad(40,40)}{\k83}aterrizamos
+Dialogue: 0,0:01:03.63,0:01:04.03,Sub,,0,0,0,,{\fad(40,40)}{\k19}cuando {\k21}estaba
+Dialogue: 0,0:01:04.05,0:01:04.59,Sub,,0,0,0,,{\fad(40,40)}{\k14}en {\k29}tierra {\k12}y
+Dialogue: 0,0:01:04.61,0:01:05.23,Sub,,0,0,0,,{\fad(40,40)}{\k25}estaba {\k37}seguro
+Dialogue: 0,0:01:05.25,0:01:05.83,Sub,,0,0,0,,{\fad(40,40)}{\k16}yo {\k19}dije {\k59}hey,
+Dialogue: 0,0:01:06.33,0:01:06.98,Sub,,0,0,0,,{\fad(40,40)}{\k31}estoy {\k48}súper
+Dialogue: 0,0:01:07.00,0:01:07.82,Sub,,0,0,0,,{\fad(40,40)}{\k50}orgulloso {\k21}de {\k11}ti
+Dialogue: 0,0:01:07.84,0:01:08.05,Sub,,0,0,0,,{\fad(40,40)}{\k71}porque
+Dialogue: 0,0:01:08.82,0:01:09.56,Sub,,0,0,0,,{\fad(40,40)}{\k43}enfrentaste {\k31}uno
+Dialogue: 0,0:01:09.58,0:01:10.04,Sub,,0,0,0,,{\fad(40,40)}{\k14}de {\k9}los {\k24}miedos
+Dialogue: 0,0:01:10.06,0:01:10.72,Sub,,0,0,0,,{\fad(40,40)}{\k19}más {\k28}grandes {\k19}que
+Dialogue: 0,0:01:10.74,0:01:11.42,Sub,,0,0,0,,{\fad(40,40)}{\k36}tenías {\k21}que {\k12}era
+Dialogue: 0,0:01:11.44,0:01:11.78,Sub,,0,0,0,,{\fad(40,40)}{\k8}el {\k15}miedo {\k12}a
+Dialogue: 0,0:01:11.80,0:01:12.58,Sub,,0,0,0,,{\fad(40,40)}{\k8}las {\k43}alturas.
+Dialogue: 0,0:01:12.58,0:01:12.89,Sub,,0,0,0,,{\fad(40,40)}{\k43}Y {\k13}no
+Dialogue: 0,0:01:12.91,0:01:13.41,Sub,,0,0,0,,{\fad(40,40)}{\k52}necesariamente
+Dialogue: 0,0:01:13.43,0:01:14.33,Sub,,0,0,0,,{\fad(40,40)}{\k29}por {\k50}lanzarme {\k12}en
+Dialogue: 0,0:01:14.35,0:01:15.17,Sub,,0,0,0,,{\fad(40,40)}{\k42}parapente {\k41}sino
+Dialogue: 0,0:01:15.19,0:01:16.27,Sub,,0,0,0,,{\fad(40,40)}{\k58}la {\k35}forma {\k15}en
+Dialogue: 0,0:01:16.29,0:01:16.97,Sub,,0,0,0,,{\fad(40,40)}{\k21}como {\k48}decidí
+Dialogue: 0,0:01:16.99,0:01:17.75,Sub,,0,0,0,,{\fad(40,40)}{\k59}enfrentar {\k18}ese
+Dialogue: 0,0:01:17.77,0:01:18.34,Sub,,0,0,0,,{\fad(40,40)}{\k40}miedo
+Dialogue: 0,0:01:18.52,0:01:19.10,Sub,,0,0,0,,{\fad(40,40)}{\k24}como {\k13}que {\k21}bueno
+Dialogue: 0,0:01:19.12,0:01:19.50,Sub,,0,0,0,,{\fad(40,40)}{\k18}esto {\k15}va {\k8}a
+Dialogue: 0,0:01:19.52,0:01:20.02,Sub,,0,0,0,,{\fad(40,40)}{\k24}pasar {\k40}y
+Dialogue: 0,0:01:20.28,0:01:20.98,Sub,,0,0,0,,{\fad(40,40)}{\k28}vamos {\k15}a {\k28}hacerlo
+Dialogue: 0,0:01:21.00,0:01:21.34,Sub,,0,0,0,,{\fad(40,40)}{\k65}desde
+Dialogue: 0,0:01:21.60,0:01:22.18,Sub,,0,0,0,,{\fad(40,40)}{\k20}el {\k19}amor,
+Dialogue: 0,0:01:22.20,0:01:22.60,Sub,,0,0,0,,{\fad(40,40)}{\k8}vamos {\k8}a {\k25}hacerlo
+Dialogue: 0,0:01:22.62,0:01:23.66,Sub,,0,0,0,,{\fad(40,40)}{\k58}con {\k47}cariño
+Dialogue: 0,0:01:23.68,0:01:24.95,Sub,,0,0,0,,{\fad(40,40)}{\k37}porque {\k41}esto {\k46}va
+Dialogue: 0,0:01:25.14,0:01:25.94,Sub,,0,0,0,,{\fad(40,40)}{\k11}a {\k58}suceder {\k40}y
+Dialogue: 0,0:01:26.16,0:01:26.80,Sub,,0,0,0,,{\fad(40,40)}{\k30}quiero {\k15}que {\k20}sea
+Dialogue: 0,0:01:26.82,0:01:27.44,Sub,,0,0,0,,{\fad(40,40)}{\k21}de {\k8}la {\k34}manera
+Dialogue: 0,0:01:27.46,0:01:27.75,Sub,,0,0,0,,{\fad(40,40)}{\k53}más
+Dialogue: 0,0:01:28.20,0:01:28.66,Sub,,0,0,0,,{\fad(40,40)}{\k47}tranquila
+Dialogue: 0,0:01:28.68,0:01:29.45,Sub,,0,0,0,,{\fad(40,40)}{\k52}posible.
+Dialogue: 0,0:01:29.45,0:01:30.16,Sub,,0,0,0,,{\fad(40,40)}{\k69}Y {\k36}quizás {\k17}de
+Dialogue: 0,0:01:30.18,0:01:30.80,Sub,,0,0,0,,{\fad(40,40)}{\k18}eso {\k12}se {\k34}trata
+Dialogue: 0,0:01:30.82,0:01:31.68,Sub,,0,0,0,,{\fad(40,40)}{\k41}de {\k28}aprender {\k18}a
+Dialogue: 0,0:01:31.70,0:01:32.28,Sub,,0,0,0,,{\fad(40,40)}{\k59}relacionarnos
+Dialogue: 0,0:01:32.30,0:01:32.70,Sub,,0,0,0,,{\fad(40,40)}{\k18}con {\k24}nuestros
+Dialogue: 0,0:01:32.72,0:01:33.51,Sub,,0,0,0,,{\fad(40,40)}{\k90}miedos {\k65}desde
+Dialogue: 0,0:01:33.90,0:01:34.50,Sub,,0,0,0,,{\fad(40,40)}{\k20}el {\k23}amor {\k18}y
+Dialogue: 0,0:01:34.52,0:01:34.88,Sub,,0,0,0,,{\fad(40,40)}{\k8}no {\k15}desde {\k13}la
+Dialogue: 0,0:01:34.90,0:01:35.82,Sub,,0,0,0,,{\fad(40,40)}{\k84}exigencia {\k46}de
+Dialogue: 0,0:01:36.09,0:01:36.85,Sub,,0,0,0,,{\fad(40,40)}{\k39}entender {\k38}que
+Dialogue: 0,0:01:36.87,0:01:37.67,Sub,,0,0,0,,{\fad(40,40)}{\k37}podemos {\k43}sentir
+Dialogue: 0,0:01:37.69,0:01:38.70,Sub,,0,0,0,,{\fad(40,40)}{\k47}miedo {\k36}y {\k19}aún
+Dialogue: 0,0:01:38.72,0:01:39.68,Sub,,0,0,0,,{\fad(40,40)}{\k36}así {\k61}disfrutar
+Dialogue: 0,0:01:39.70,0:01:40.42,Sub,,0,0,0,,{\fad(40,40)}{\k18}de {\k9}la {\k24}vida.

@@ -54,9 +54,9 @@ def wfind(t):
 # visual: (tipo, param, dur|None)  tipo: talk | f1 | f2 | photo | map
 SCENES = [
     dict(n="Gancho", cuts=[(4.42, 7.16)], vis=[("tk", 12.4, None)],
-         sfx=[("hit", 0.0), ("whoosh", "end-0.15")]),
-    dict(n="Mapa", cuts=[(10.34, 13.84)], lead=0.7, tail=1.0, vis=[("map", 0, None)],
-         sfx=[("whoosh", -0.12), ("tick", 0.7), ("hit", 4.0)]),
+         sfx=[("heart", 0.05), ("heart", 0.82), ("heart", 1.52), ("heart", 2.14), ("heart", 2.7), ("whoosh", "end-0.15")]),
+    dict(n="Mapa", cuts=[(10.34, 13.84)], lead=0.25, tail=0.15, vis=[("map", 0, None)],
+         sfx=[("whoosh", -0.12), ("tick", 0.3), ("hit", 3.1)]),
     dict(n="Nublado/espera", cuts=[(16.28, 21.7), (23.04, 29.74)],
          vis=[("nv", 20.0, 6.2), ("talk", 0, 3.0), ("photo", 8, None)],
          sfx=[("whoosh", 6.15), ("whoosh", 9.1), ("click", 9.2)]),
@@ -497,15 +497,12 @@ for i, sc in enumerate(SCENES):
         if kind != "talk":
             MARK.append([ta, tb, label])
         if kind == "talk":
-            f = a
-            while f < b:
-                tsc = f / FPS
-                c = next((c for c in sc["cutl"] if c["t0"] - 1e-6 <= tsc < c["t0"] + c["d"] - 1e-6), sc["cutl"][-1])
-                f_cut_end = min(b, round((c["t0"] + c["d"]) * FPS)) if c is not sc["cutl"][-1] else b
-                if f_cut_end <= f: f_cut_end = b
+            bounds = [round(c["t0"] * FPS) for c in sc["cutl"]] + [nfs]
+            for ci, c in enumerate(sc["cutl"]):
+                f = max(bounds[ci], a); f_cut_end = min(bounds[ci + 1], b)
+                if f_cut_end <= f: continue
                 src_a = c["src0"] + (f / FPS - c["t0"])
-                nf_all = f_cut_end - f
-                src_b = src_a + nf_all / FPS
+                src_b = src_a + (f_cut_end - f) / FPS
                 pts = sorted({src_a, src_b} | {x for iv in DOWN for x in iv if src_a < x < src_b})
                 fb = [f] + [f + round((x - src_a) * FPS) for x in pts[1:-1]] + [f_cut_end]
                 for q in range(len(pts) - 1):
@@ -526,7 +523,6 @@ for i, sc in enumerate(SCENES):
                         clip_video(PT, pts[q], nf, out)
                         MARK.append([t_a, t_b, label])
                     pieces.append(out)
-                f = f_cut_end
         elif kind in ("f1", "f2", "tk", "nv"):
             out = f"{WORK}/p_{len(pieces):03d}.mp4"
             clip_video(PF[kind], p, b - a, out, flash=(a > 0))
@@ -567,7 +563,7 @@ for sc in SCENES:
     if sc.get("tail"): sil(sc["tail"])
 fc = ";".join(parts) + ";" + "".join(labels) + f"concat=n={k}:v=0:a=1," \
      "highpass=f=85,afftdn=nf=-28,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3," \
-     "loudnorm=I=-16:TP=-1.5:LRA=9[out]"
+     "loudnorm=I=-16:TP=-1.5:LRA=9,atrim=start=0.026,asetpts=PTS-STARTPTS[out]"
 ff("-i", wav, "-filter_complex", fc, "-map", "[out]", "-ar", 48000, f"{WORK}/voice.wav")
 
 # ------------------------------------------------------------------ SFX (sinteticos, marcadores de lugar)
@@ -579,6 +575,15 @@ def synth(name, lavfi, af, gain):
 synth("click", "anoisesrc=d=0.09:c=white:a=0.9:r=48000", "highpass=f=1800,afade=t=out:st=0.012:d=0.07,volume=1.0", 0.55)
 synth("whoosh", "anoisesrc=d=0.7:c=pink:a=0.9:r=48000", "highpass=f=250,lowpass=f=3800,afade=t=in:st=0:d=0.32,afade=t=out:st=0.32:d=0.38", 0.40)
 synth("hit", "sine=f=52:d=0.7:r=48000", "afade=t=out:st=0.04:d=0.65,volume=3.0,alimiter=limit=0.9", 0.80)
+synth("heart", "sine=f=58:d=0.5:r=48000", "afade=t=out:st=0.0:d=0.5,volume=0", 0.0)
+import subprocess as _sp
+_sp.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=60:d=0.16:r=48000", "-f", "lavfi", "-i", "sine=f=118:d=0.16:r=48000",
+         "-f", "lavfi", "-i", "sine=f=52:d=0.18:r=48000", "-f", "lavfi", "-i", "sine=f=104:d=0.18:r=48000", "-filter_complex",
+         "[0:a]afade=t=out:st=0.01:d=0.15,volume=1.0[a];[1:a]afade=t=out:st=0.0:d=0.12,volume=0.45[b];"
+         "[2:a]afade=t=out:st=0.01:d=0.17,volume=0.8,adelay=190|190[c];[3:a]afade=t=out:st=0.0:d=0.14,volume=0.36,adelay=190|190[d];"
+         "[a][b][c][d]amix=inputs=4:normalize=0,apad=whole_dur=0.55,atrim=0:0.55,alimiter=limit=0.95", "-ar", "48000", "-ac", "1",
+         f"{WORK}/sfx_heart.wav"], check=True)
+SF["heart"] = (f"{WORK}/sfx_heart.wav", 1.0)
 synth("tick", "sine=f=1500:d=0.07:r=48000", "afade=t=out:st=0.005:d=0.06", 0.22)
 synth("riser", "anoisesrc=d=2.4:c=white:a=0.8:r=48000", "highpass=f=700,volume='pow(t/2.4,2.2)':eval=frame,afade=t=out:st=2.3:d=0.1", 0.38)
 wind_ranges = []
@@ -618,7 +623,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Sub,Poppins SemiBold,30,&H00FFFFFF,&H00D9C9BC,&H00402008,&H70000000,0,0,0,0,100,100,0,0,1,3,1,2,30,30,190,1
+Style: Sub,Poppins ExtraBold,40,&H00FFFFFF,&H00D9C9BC,&H00402008,&H70000000,0,0,0,0,100,100,0,0,1,4,1,2,62,62,250,1
 Style: Mk,Poppins Medium,12,&H00FFFFFF,&H00FFFFFF,&H00402008,&HC8000000,0,0,0,0,100,100,0,0,3,2,0,7,8,8,10,1
 
 [Events]
@@ -631,7 +636,7 @@ for i, sc in enumerate(SCENES):
         chunks, cur = [], []
         for w in ws:
             trial = " ".join(FIX.get(x["t"], x["t"]) for x in cur + [w])
-            if cur and len(trial) > 18:
+            if cur and len(trial) > 15:
                 chunks.append(cur); cur = []
             cur.append(w)
             if len(cur) >= 3 or w["t"].endswith((",", ".", "?", "!")):
