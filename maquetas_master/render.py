@@ -45,7 +45,7 @@ def subs(d,ws,t,y=672,size=36,hi=GR,k=1):
     if not cur:return
     f=F("ExtraBold",int(size*k));txt=[w[0].upper() if False else w[0] for w in cur]
     full=" ".join(txt);tot=tw(d,full,f);x=W_*k/2-tot/2
-    for k,w in enumerate(cur):
+    for w in cur:
         wd=tw(d,w[0]+" ",f);col=hi if w[1]<=t<w[2]+0.06 else WH
         d.text((x,y*k),w[0],font=f,fill=col,anchor="lm",stroke_width=int(5*k),stroke_fill=(5,25,70));x+=wd
 def grad_bg(c0,c1):
