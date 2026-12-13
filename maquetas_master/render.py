@@ -38,16 +38,16 @@ def lerp(a,b,x):return a+(b-a)*x
 def tw(d,t,f):return d.textlength(t,font=f)
 def text_c(d,xy,t,f,fill=WH,anchor="mm",stroke=0,sc=(0,0,0)):
     d.text(xy,t,font=f,fill=fill,anchor=anchor,stroke_width=stroke,stroke_fill=sc)
-def subs(d,ws,t,y=672,size=36,hi=GR):
+def subs(d,ws,t,y=672,size=36,hi=GR,k=1):
     cur=None
     for ch in CH:
         if ch[0][1]-0.05<=t<(ch[-1][2]+0.35):cur=ch
     if not cur:return
-    f=F("ExtraBold",size);txt=[w[0].upper() if False else w[0] for w in cur]
-    full=" ".join(txt);tot=tw(d,full,f);x=W_/2-tot/2
+    f=F("ExtraBold",int(size*k));txt=[w[0].upper() if False else w[0] for w in cur]
+    full=" ".join(txt);tot=tw(d,full,f);x=W_*k/2-tot/2
     for k,w in enumerate(cur):
         wd=tw(d,w[0]+" ",f);col=hi if w[1]<=t<w[2]+0.06 else WH
-        d.text((x,y),w[0],font=f,fill=col,anchor="lm",stroke_width=5,stroke_fill=(5,25,70));x+=wd
+        d.text((x,y*k),w[0],font=f,fill=col,anchor="lm",stroke_width=int(5*k),stroke_fill=(5,25,70));x+=wd
 def grad_bg(c0,c1):
     a=np.zeros((H_,W_,3),np.uint8)
     for y in range(H_):
@@ -367,7 +367,8 @@ def main(i):
     S["vol"]=lambda t:float(env[min(len(env)-1,int(t*8000))])**.5
     sty={1:styleD,2:styleB,3:styleC}[i]
     out=f"{WORK}/silent{i}.mp4"
-    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","540x960","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
+    FIN=os.environ.get("FINAL")=="1";KK=2 if FIN else 1
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{540*KK}x{960*KK}","-r","30","-i","-","-c:v","libx264","-preset","slow" if FIN else "veryfast","-crf","17" if FIN else "21","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
     prev=None
     global LOGO_S
     LOGO_S=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets/logo_apilado_azul_sin_eslogan.png')).convert('RGBA');LOGO_S=LOGO_S.resize((86,int(86*LOGO_S.height/LOGO_S.width)),Image.LANCZOS)
@@ -375,10 +376,15 @@ def main(i):
     for fi in range(n):
         ok,fr=cap.read()
         if not ok:break
-        t=fi/30;img=sty(t,fr,ws,S).convert("RGBA");d=ImageDraw.Draw(img,"RGBA")
-        if i==1:
-            lg=LOGO_S;img.alpha_composite(lg,(22,34));d=ImageDraw.Draw(img,'RGBA')
-        subs(d,ws,t,y=(int(lerp(690,470,S['face'](t))) if i==1 else (672 if i!=2 else 700)),size=34)
+        t=fi/30;fr_hi=fr
+        if FIN:fr=cv2.resize(fr,(540,960),interpolation=cv2.INTER_AREA)
+        img=sty(t,fr,ws,S).convert("RGBA")
+        if FIN:
+            img=img.resize((1080,1920),Image.LANCZOS)
+            if i==1 and S['face'](t)>=.999:
+                cam=Image.fromarray(cv2.cvtColor(fr_hi[370:1410],cv2.COLOR_BGR2RGB)).convert("RGBA");img.alpha_composite(cam,(0,880));ImageDraw.Draw(img,"RGBA").line([(0,880),(1080,880)],fill=GR,width=6)
+        d=ImageDraw.Draw(img,"RGBA")
+        subs(d,ws,t,y=(int(lerp(690,470,S['face'](t))) if i==1 else (672 if i!=2 else 700)),size=34,k=KK)
         k=S["scene"](t)[0]
         if k!=prev:sfx(t,"pop" if i!=2 or fi>0 else "pop");prev=k
         p.stdin.write(np.asarray(img.convert("RGB")).tobytes())
@@ -387,6 +393,8 @@ def main(i):
         for k in range(NE):
             import anim1
             tt=dur+k/30;e=anim1.bg(tt);a=ease(k/15);lg=LOGO_E.copy();lg.putalpha(lg.getchannel('A').point(lambda v:int(v*a)));e.alpha_composite(lg,(270-lg.width//2,int(380+(1-a)*20)))
+            if FIN:
+                e=e.resize((1080,1920),Image.LANCZOS);lg2=lg.resize((lg.width*2,lg.height*2),Image.LANCZOS);e=anim1.bg(tt).resize((1080,1920),Image.LANCZOS);e.alpha_composite(lg2,(540-lg2.width//2,int(760+(1-a)*40)))
             p.stdin.write(np.asarray(e.convert('RGB')).tobytes())
         S['endpad']=NE/30
     p.stdin.close();p.wait()
@@ -399,7 +407,8 @@ def main(i):
         fl+=["-f","lavfi","-i",src];nn+=1;flt+=f"[{nn+1}:a]adelay={int(t*1000)}|{int(t*1000)}[s{nn}];";mix+=f"[s{nn}]"
     flt+=f"{mix}amix=inputs={nn+1}:normalize=0,alimiter=limit=0.9[a]"
     final=f"/home/user/Videos-master/maquetas_master/maqueta_{i}_{ {1:'D_animacion_pantalla_completa',2:'B_camara_circulo',3:'C_tipografia_cinetica'}[i]}.mp4"
-    subprocess.run(["ffmpeg","-v","error","-y"]+fl+["-filter_complex",flt,"-map","1:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","160k","-shortest",final],check=True)
+    if FIN:final="/home/user/Videos-master/final/video1_envejecer_1080x1920.mp4"
+    subprocess.run(["ffmpeg","-v","error","-y"]+fl+["-filter_complex",flt,"-map","1:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-shortest",final],check=True)
     print(final,round(dur,1),len(EV))
 if __name__=="__main__":
     main(int(sys.argv[1]))

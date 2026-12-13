@@ -41,7 +41,7 @@ def build(i):
     segs=tighten(i,SEG[i]) if os.environ.get('TIGHT','1')=='1' else SEG[i];parts=[]
     for k,(a,b) in enumerate(segs):
         a=max(0,a-PIN);b=b+(POUT if True else 0);d=b-a;p=f"{W}/p{i}_{k}.mp4";parts.append(p)
-        subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{a:.3f}","-t",f"{d:.3f}","-i",SRC[i],"-vf","scale=540:960,fps=30",
+        subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{a:.3f}","-t",f"{d:.3f}","-i",SRC[i],"-vf",os.environ.get("CUTVF","scale=540:960,fps=30"),
           "-af",f"highpass=f=70,afade=t=in:d=0.02,afade=t=out:st={d-0.04:.3f}:d=0.04,aresample=48000",
           "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-threads","2",p],check=True)
     open(f"{W}/l{i}.txt","w").write("".join(f"file '{p}'\n" for p in parts))
