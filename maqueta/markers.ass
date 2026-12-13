@@ -6,8 +6,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Sub,DejaVu Sans,38,&H0000E6FF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,2,24,24,150,1
-Style: Mk,DejaVu Sans,15,&H0000E6FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,3,2,0,7,8,8,10,1
+Style: Sub,Poppins ExtraBold,34,&H00AAFC27,&H00FFFFFF,&H00673905,&H80000000,0,0,0,0,100,100,0,0,1,5,1,2,24,24,150,1
+Style: Mk,Poppins Medium,14,&H00AAFC27,&H00FFFFFF,&H008E4E19,&HB0000000,0,0,0,0,100,100,0,0,3,2,0,7,8,8,10,1
 
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
