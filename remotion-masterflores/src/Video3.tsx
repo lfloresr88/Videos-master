@@ -43,5 +43,5 @@ export const Video3:React.FC=()=>{const f=useCurrentFrame();const t=f/FPS;const 
     </div>
     {p>0.001&&<div style={{position:'absolute',left:0,top:880+(1-p)*1040,width:1080,height:1040,overflow:'hidden',borderTop:`10px solid ${C.mint}`,boxShadow:'0 -20px 40px rgba(0,10,60,.3)'}}>
       <OffthreadVideo src={staticFile('cut3.mp4')} muted style={{position:'absolute',left:0,top:-CROP,width:1080,height:1920}}/></div>}
-    <Subs y={1400+(930-1400)*p}/>
+    <Subs y={1400+(790-1400)*p}/>
   </AbsoluteFill>;};

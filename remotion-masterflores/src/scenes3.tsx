@@ -50,11 +50,11 @@ export const KOjo:React.FC=()=>{const f=useCurrentFrame();const lid=clamp((f-108
     {Array.from({length:8}).map((_,i)=>{const p=((f+i*9)/70)%1;return <rect key={i} x={170+i*100+Math.sin(i)*30} y={1120+p*420} width={38} height={38} rx={9} fill={[C.mint,C.yellow,'#fff',C.blue][i%4]} opacity={lid>.8?1-p:0} transform={`rotate(${p*200} ${190+i*100} ${1140+p*420})`}/>;})}
     <g opacity={clamp((f-120)/10)}><T x={820} y={620} t="z" size={110} color={C.mint}/><T x={880} y={540} t="z" size={80} color="#fff"/></g></Svg></div>;};
 /** 6 · Dona de preguntas: ¿cuánto entorno? ¿cuánto personalidad? */
-export const KDona:React.FC=()=>{const f=useCurrentFrame();const r=250,cx=540,cy=900,circ=2*Math.PI*r;const p=clamp(f/45);const sw=Math.sin(f/12)*.04;
+export const KDona:React.FC=()=>{const f=useCurrentFrame();const r=250,cx=540,cy=800,circ=2*Math.PI*r;const p=clamp(f/45);const sw=Math.sin(f/12)*.04;
   return <div style={{position:'absolute',inset:0}}><Svg>
     <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,.2)" strokeWidth={80}/>
     <circle cx={cx} cy={cy} r={r} fill="none" stroke={C.mint} strokeWidth={80} strokeLinecap="round" strokeDasharray={`${circ*(.5+sw)*p} ${circ}`} transform={`rotate(-90 ${cx} ${cy})`}/>
     <circle cx={cx} cy={cy} r={r} fill="none" stroke={C.yellow} strokeWidth={80} strokeLinecap="round" strokeDasharray={`${circ*(.46-sw)*p} ${circ}`} transform={`rotate(${-90+360*(.52+sw)*p} ${cx} ${cy})`}/>
     <g transform={`translate(${cx} ${cy}) scale(${sp(f,30)})`}><T x={0} y={60} t="?" size={230}/></g>
-    {[['ENTORNO',C.mint,300],['PERSONALIDAD',C.yellow,780]].map(([l,c,x],i)=><g key={i} transform={`translate(${x} 1260) scale(${sp(f,34+i*10)})`}><circle cx={-130} cy={0} r={0}/><rect x={-210} y={-50} width={420} height={100} rx={50} fill="rgba(255,255,255,.16)" stroke={c as string} strokeWidth={6}/><T x={0} y={14} t={l as string} size={i?34:40}/></g>)}
+    {[['ENTORNO',C.mint,300],['PERSONALIDAD',C.yellow,780]].map(([l,c,x],i)=><g key={i} transform={`translate(${x} 1090) scale(${sp(f,34+i*10)})`}><circle cx={-130} cy={0} r={0}/><rect x={-210} y={-50} width={420} height={100} rx={50} fill="rgba(255,255,255,.16)" stroke={c as string} strokeWidth={6}/><T x={0} y={14} t={l as string} size={i?34:40}/></g>)}
   </Svg></div>;};
