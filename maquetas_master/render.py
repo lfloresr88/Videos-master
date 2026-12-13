@@ -1,0 +1,268 @@
+import sys,os,json,math,subprocess,re,cv2,numpy as np
+from PIL import Image,ImageDraw,ImageFont
+W_,H_=540,960
+WORK=os.environ.get("WORK","/tmp/claude-0/s/842344558787/scratchpad/v")
+B1=(15,105,247);B2=(25,78,142);NV=(5,57,140);NV0=(12,65,203);GR=(32,225,158);WH=(255,255,255)
+def F(n,s):return ImageFont.truetype(f"/root/.fonts/Poppins-{n}.ttf",s)
+FIX={"Leavitt":"Libet","IV":"libre","hacerla":"hacerlo","descuenta,":"des cuenta,","descuenta":"des cuenta"}
+def norm(w):return re.sub(r"[^\wáéíóúñ]","",w.lower())
+def words(i):
+    out=[]
+    for s in json.load(open(f"{WORK}/c{i}.json")):
+        for w,a,b in s["w"]:
+            w=w.strip();w=FIX.get(w,w)
+            if w:out.append([w,a,b])
+    # nunca dejar que una palabra se solape con la siguiente
+    for k in range(len(out)-1): out[k][2]=min(out[k][2],out[k+1][1])
+    if i==2:  # "libre albedrío" mal transcrito
+        for k,w in enumerate(out):
+            if norm(w[0])=="libre" and k+1<len(out) and norm(out[k+1][0]) in("albedrío","albedrio"):pass
+    return out
+def when(ws,word,after=0,nth=1):
+    c=0
+    for w,a,b in ws:
+        if a>=after and norm(w)==norm(word):
+            c+=1
+            if c==nth:return a
+    raise KeyError(word)
+def chunks(ws,maxw=3,maxc=16):
+    ch=[];cur=[]
+    for w in ws:
+        if cur and (len(cur)>=maxw or len(" ".join(x[0] for x in cur+[w]))>maxc or cur[-1][0][-1] in ".,?¿!:"):
+            ch.append(cur);cur=[]
+        cur.append(w)
+    if cur:ch.append(cur)
+    return ch
+def ease(x):x=max(0,min(1,x));return x*x*(3-2*x)
+def lerp(a,b,x):return a+(b-a)*x
+def tw(d,t,f):return d.textlength(t,font=f)
+def text_c(d,xy,t,f,fill=WH,anchor="mm",stroke=0,sc=(0,0,0)):
+    d.text(xy,t,font=f,fill=fill,anchor=anchor,stroke_width=stroke,stroke_fill=sc)
+def subs(d,ws,t,y=672,size=36,hi=GR):
+    cur=None
+    for ch in CH:
+        if ch[0][1]-0.05<=t<(ch[-1][2]+0.35):cur=ch
+    if not cur:return
+    f=F("ExtraBold",size);txt=[w[0].upper() if False else w[0] for w in cur]
+    full=" ".join(txt);tot=tw(d,full,f);x=W_/2-tot/2
+    for k,w in enumerate(cur):
+        wd=tw(d,w[0]+" ",f);col=hi if w[1]<=t<w[2]+0.06 else WH
+        d.text((x,y),w[0],font=f,fill=col,anchor="lm",stroke_width=5,stroke_fill=(5,25,70));x+=wd
+def grad_bg(c0,c1):
+    a=np.zeros((H_,W_,3),np.uint8)
+    for y in range(H_):
+        k=y/H_;a[y,:]=[int(lerp(c0[j],c1[j],k)) for j in range(3)]
+    return Image.fromarray(a)
+def rr(d,box,r,fill=None,outline=None,w=1):d.rounded_rectangle(box,r,fill=fill,outline=outline,width=w)
+def paste_round(img,crop,box,r):
+    x0,y0,x1,y1=[int(v) for v in box];c=Image.fromarray(cv2.cvtColor(cv2.resize(crop,(x1-x0,y1-y0),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2RGB))
+    m=Image.new("L",c.size,0);ImageDraw.Draw(m).rounded_rectangle([0,0,c.size[0]-1,c.size[1]-1],r,fill=255);img.paste(c,(x0,y0),m)
+def lemniscate(d,cx,cy,a,prog,col,w=8):
+    pts=[]
+    for k in range(int(240*prog)+1):
+        th=k/240*2*math.pi;s=math.sin(th);c=math.cos(th);den=1+s*s
+        pts.append((cx+a*c/den,cy+a*s*c/den))
+    if len(pts)>1:d.line(pts,fill=col,width=w,joint="curve")
+def clock(d,cx,cy,r,t,col=WH):
+    d.ellipse([cx-r,cy-r,cx+r,cy+r],outline=col,width=6)
+    for k in range(12):
+        a=k/12*2*math.pi;d.line([(cx+math.sin(a)*(r-6),cy-math.cos(a)*(r-6)),(cx+math.sin(a)*(r-16),cy-math.cos(a)*(r-16))],fill=col,width=3)
+    a=t*2*math.pi/2;d.line([(cx,cy),(cx+math.sin(a)*(r-18),cy-math.cos(a)*(r-18))],fill=GR,width=6)
+    a=t*2*math.pi/12;d.line([(cx,cy),(cx+math.sin(a)*(r*.55),cy-math.cos(a)*(r*.55))],fill=col,width=7)
+    d.ellipse([cx-6,cy-6,cx+6,cy+6],fill=col)
+def brain(d,cx,cy,s,t,col=GR):
+    rng=np.random.RandomState(7);pts=[(cx+rng.uniform(-1,1)*s*1.0,cy+rng.uniform(-1,1)*s*.7) for _ in range(22)]
+    pts=[(x+math.sin(t*1.5+k)*4,y+math.cos(t*1.2+k*2)*4) for k,(x,y) in enumerate(pts)]
+    for a in range(len(pts)):
+        for b in range(a+1,len(pts)):
+            dd=math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1])
+            if dd<s*.62:d.line([pts[a],pts[b]],fill=(32,225,158,int(200*(1-dd/(s*.62)))),width=2)
+    for k,(x,y) in enumerate(pts):
+        r=4+2*math.sin(t*3+k);d.ellipse([x-r,y-r,x+r,y+r],fill=col)
+def chip(d,x,y,t,f,fill=GR,tc=NV,pad=16,h=44):
+    w=tw(d,t,f)+pad*2;rr(d,[x,y,x+w,y+h],h//2,fill=fill);d.text((x+pad,y+h/2),t,font=f,fill=tc,anchor="lm");return w
+def tag(d,txt):
+    f=F("Medium",13);w=tw(d,txt,f)+20;rr(d,[10,12,10+w,36],12,fill=(0,0,0,150));d.text((20,24),txt,font=f,fill=WH,anchor="lm")
+EV=[]
+def sfx(t,k):EV.append((t,k))
+# ---------------- estilos ----------------
+def styleA(t,frame,ws,S):   # V1: pantalla dividida con animaciones
+    img=grad_bg(NV0,(5,45,115)).convert("RGBA");d=ImageDraw.Draw(img,"RGBA")
+    d.ellipse([-120,-120,160,160],fill=(32,225,158,40));d.ellipse([400,780,700,1080],fill=(15,105,247,90))
+    paste_round(img,frame[210:545],[20,92,520,402],26)
+    rr(d,[20,92,520,402],26,outline=GR,w=3)
+    # panel animado
+    px0,py0,px1,py1=20,414,520,614;rr(d,[px0,py0,px1,py1],26,fill=(255,255,255,235))
+    sc=S["scene"](t);k=sc[0];lt=t-sc[1];cx=270;cy=514;BL=(15,105,247);DK=(25,78,142)
+    f1=F("ExtraBold",30);f2=F("SemiBold",17);f3=F("Medium",16)
+    if k=="inf":
+        lemniscate(d,cx,cy-8,92,ease(lt/1.6),BL,12);text_c(d,(cx,py1-26),"¿Y si dejáramos de envejecer?",f2,DK)
+    elif k=="sci":
+        clock(d,cx-110,cy,58,lt*1.4,DK);text_c(d,(cx+70,cy-34),"CIENCIA + IA",f1,DK);text_c(d,(cx+70,cy+8),"entender el envejecimiento",f3,B2)
+        chip(d,cx-20,cy+34,"prolongar la vida",F("SemiBold",15),fill=BL,tc=WH,h=32)
+    elif k=="age":
+        n=int(200*ease(lt/2.2));text_c(d,(cx-130,cy-30),f"{n}",F("ExtraBold",64),DK);text_c(d,(cx-130,cy+22),"años cumplidos",f3,B2)
+        bw=ease(lt/1.2)*130;rr(d,[cx+10,cy-40,cx+10+130,cy-12],14,fill=(220,230,245));rr(d,[cx+10,cy-40,cx+10+max(14,bw),cy-12],14,fill=BL)
+        text_c(d,(cx+75,cy+6),"cuerpo de 30",f3,DK);text_c(d,(cx+75,cy+34),"energía de 30",f3,DK)
+    elif k=="solved":
+        r=60*ease(lt/.5);d.ellipse([cx-r,cy-r-8,cx+r,cy+r-8],fill=BL)
+        if lt>.35:d.line([(cx-26,cy-6),(cx-6,cy+16),(cx+30,cy-32)],fill=WH,width=12,joint="curve")
+        text_c(d,(cx,py1-22),"¿problema resuelto?",f2,DK)
+    elif k=="brain":
+        b=Image.new("RGBA",img.size,(0,0,0,0));bd=ImageDraw.Draw(b);brain(bd,cx-70,cy-6,70,lt,col=BL)
+        img.alpha_composite(b);d=ImageDraw.Draw(img,"RGBA")
+        text_c(d,(cx+120,cy-24),"cerebro",f1,DK);text_c(d,(cx+120,cy+12),"diseñado para",f3,B2);text_c(d,(cx+120,cy+36),"vida limitada",F("SemiBold",18),DK)
+    elif k=="dec":
+        for j,(tx) in enumerate(["decidir","relacionarnos","ser felices"]):
+            a=ease((lt-j*.7)/.4)
+            if a>0:chip(d,cx-100+(1-a)*60,cy-66+j*50,tx,F("SemiBold",19),fill=BL if j!=1 else DK,tc=WH,h=40)
+    elif k=="eter":
+        y=cy;d.line([(40,y),(500,y)],fill=(190,205,230),width=6)
+        L=ease(lt/2.5)*460
+        d.line([(40,y),(40+L,y)],fill=BL,width=10)
+        for j in range(0,int(L//46)+1):d.ellipse([40+j*46-5,y-5,40+j*46+5,y+5],fill=DK)
+        text_c(d,(cx,cy-52),"tiempo infinito",f1,DK);text_c(d,(cx,cy+44),"¿para qué hacer algo hoy?",f2,B2)
+    elif k=="end":
+        lemniscate(d,cx,cy-6,70,1,BL,10);text_c(d,(cx,cy+66),"...se nos quitan las ganas",f2,DK)
+    # estrella/gancho top-left badge
+    tag(d,"MAQUETA · A · Pantalla dividida")
+    return img
+def styleB(t,frame,ws,S):  # V2: cámara en círculo sobre animación
+    img=grad_bg((8,40,110),(4,25,75)).convert("RGBA")
+    layer=Image.new("RGBA",img.size,(0,0,0,0));ld=ImageDraw.Draw(layer)
+    brain(ld,270,250,230,t*.6,col=(32,225,158,120));img.alpha_composite(layer);d=ImageDraw.Draw(img,"RGBA")
+    # cámara: full -> círculo -> full
+    D=S["dur"];s=ease((t-S["a"])/.7)-ease((t-(D-S["b"]))/.7)  # 0 grande, 1 círculo
+    cxs,cys=lerp(270,270,s),lerp(480,560,s);r=lerp(700,118,s)
+    sq=frame[int(.38*960-190):int(.38*960+190),80:460]
+    side=int(2*min(r,700));big=cv2.resize(frame,(540,960)) if s<.02 else None
+    if s<.98:
+        # recorte progresivo desde fullscreen hacia cuadrado
+        x0=int(lerp(0,80,s));x1=int(lerp(540,460,s));y0=int(lerp(0,.38*960-190,s));y1=int(lerp(960,.38*960+190,s))
+        c=frame[y0:y1,x0:x1]
+    else:c=sq
+    R=int(min(r,700));S2=2*R
+    mask=Image.new("L",(540,960),0);md=ImageDraw.Draw(mask)
+    if s<.98:md.ellipse([cxs-R,cys-R,cxs+R,cys+R],fill=255)
+    else:md.ellipse([cxs-R,cys-R,cxs+R,cys+R],fill=255)
+    cam=Image.new("RGB",(540,960),(0,0,0))
+    cw=cv2.resize(c,(max(2,min(1400,S2)) if s>=.02 else 540,max(2,min(1400,S2)) if s>=.02 else 960),interpolation=cv2.INTER_AREA)
+    ci=Image.fromarray(cv2.cvtColor(cw,cv2.COLOR_BGR2RGB))
+    if s<.02:cam=ci
+    else:cam.paste(ci,(int(cxs-ci.size[0]/2),int(cys-ci.size[1]/2)))
+    img.paste(cam,(0,0),mask)
+    if s>.5:
+        pulse=3+2*math.sin(t*6)*S["vol"](t);d.ellipse([cxs-R-6,cys-R-6,cxs+R+6,cys+R+6],outline=GR,width=int(pulse+3))
+    # animación superior
+    k,t0=S["scene"](t);lt=t-t0;cx=270;f1=F("ExtraBold",34);f2=F("SemiBold",18);f3=F("Medium",16);a=ease(s)
+    if a>.5:
+        al=int(255*min(1,(a-.5)*2))
+        if k=="q":
+            text_c(d,(cx,205),"¿Quién decidió?",F("ExtraBold",44),WH);text_c(d,(cx,260),"antes de que te des cuenta",f2,(190,215,255))
+            rr(d,[cx-130,120,cx+130,150],15,fill=GR);text_c(d,(cx,135),"NEUROCIENCIA",F("SemiBold",15),NV)
+        elif k=="hand":
+            text_c(d,(cx,190),"mueve tu mano",F("ExtraBold",46),WH)
+            for j in range(3):
+                rr_=40+j*26+(lt*60%26);d.ellipse([cx-rr_,350-rr_*.5,cx+rr_,350+rr_*.5],outline=(32,225,158,int(220-rr_*2)),width=3)
+            text_c(d,(cx,255),"¿fuiste tú?",f2,GR)
+        elif k=="libet":
+            text_c(d,(cx,135),"1983 · Benjamin Libet",F("ExtraBold",30),WH)
+            y=230;rr(d,[60,y,480,y+22],11,fill=(255,255,255,40))
+            w1=ease(lt/1.5)*250;rr(d,[60,y,60+max(22,w1),y+22],11,fill=GR);text_c(d,(60,y-18),"el cerebro se prepara",f3,GR,anchor="lm")
+            y2=300;rr(d,[60,y2,480,y2+22],11,fill=(255,255,255,40))
+            w2=ease((lt-1.6)/1.5)*150;
+            if w2>0:rr(d,[310,y2,310+max(22,w2),y2+22],11,fill=WH)
+            text_c(d,(480,y2-18),"tú te das cuenta",f3,WH,anchor="rm")
+        elif k=="free":
+            text_c(d,(cx,160),"¿libre albedrío?",F("ExtraBold",40),WH)
+            for j,tx in enumerate(["dónde naciste","tus padres","cómo te criaron"]):
+                aa=ease((lt-j*.9)/.4)
+                if aa>0:chip(d,70+(1-aa)*50,220+j*50,tx,F("SemiBold",19),fill=(255,255,255,235),tc=NV,h=40)
+        elif k=="pie":
+            r0=75;d.pieslice([cx-r0,215-r0,cx+r0,215+r0],-90,-90+360*ease(lt/1.2)*.5,fill=GR);d.pieslice([cx-r0,215-r0,cx+r0,215+r0],-90+180*ease(lt/1.2),270,fill=(255,255,255,60))
+            text_c(d,(cx,330),"¿qué parte eliges?",F("ExtraBold",30),WH)
+    tag(d,"MAQUETA · B · Cámara en círculo")
+    return img
+def styleC(t,frame,ws,S):  # V3: toma completa + tipografía cinética
+    img=Image.fromarray(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)).convert("RGBA")
+    ov=Image.new("RGBA",img.size,(0,0,0,0));od=ImageDraw.Draw(ov)
+    for y in range(480,960):od.line([(0,y),(540,y)],fill=(5,40,110,int(170*(y-480)/480)))
+    for y in range(0,300):od.line([(0,y),(540,y)],fill=(5,40,110,int(110*(1-y/300))))
+    img.alpha_composite(ov);d=ImageDraw.Draw(img,"RGBA")
+    k,t0=S["scene"](t);lt=t-t0;f=F("ExtraBold",40);x=36
+    if k=="quote":
+        y=120;
+        for j,wd in enumerate(["Somos","lo que hacemos","con lo que","hicieron de","nosotros"]):
+            aa=ease((lt-j*.38)/.3);
+            if aa>0:
+                col=GR if j in(1,) else WH;text_c(d,(x,y+j*54-(1-aa)*18),wd,F("ExtraBold",46),col,anchor="lm",stroke=4,sc=(5,25,70))
+    elif k=="chips":
+        items=["hablar","expresar cariño","reaccionar","tomar decisiones"];y=130
+        for j,it in enumerate(items):
+            aa=ease((lt-S["chipt"][j]+S["t0c"])/.35) if False else ease((t-S["chipt"][j])/.35)
+            if aa>0:chip(d,x-(1-aa)*80,y+j*58,it,F("SemiBold",24),fill=GR if j%2==0 else (255,255,255,235),tc=NV,h=46)
+    elif k=="env":
+        y=130
+        for j,it in enumerate(["padres","amigos","tu entorno"]):
+            aa=ease((t-S["envt"][j])/.35)
+            if aa>0:
+                w=chip(d,x-(1-aa)*80,y+j*58,it,F("SemiBold",24),fill=(255,255,255,235) if j!=2 else GR,tc=NV,h=46)
+        aa=ease((t-S["envt"][2]-0.8)/.6)
+        if aa>0:text_c(d,(x,y+3*58+34),"sin darnos cuenta",F("SemiBold",24),WH,anchor="lm",stroke=3,sc=(5,25,70))
+    elif k=="end":
+        text_c(d,(270,150),"¿Cuánto es entorno",F("ExtraBold",34),WH,stroke=4,sc=(5,25,70));text_c(d,(270,198),"y cuánto eres tú?",F("ExtraBold",34),GR,stroke=4,sc=(5,25,70))
+        split=lerp(.5,.5+.12*math.sin(lt*1.3),1)*ease(lt/.8);y=250;rr(d,[60,y,480,y+26],13,fill=(255,255,255,70))
+        rr(d,[60,y,60+420*split,y+26],13,fill=GR);text_c(d,(60,y+54),"entorno",F("Medium",16),WH,anchor="lm");text_c(d,(480,y+54),"tú",F("Medium",16),WH,anchor="rm")
+    prog=t/S["dur"];d.rectangle([0,0,540*prog,5],fill=GR)
+    tag(d,"MAQUETA · C · Tipografía cinética")
+    return img
+# ---------------- guiones por video ----------------
+def setup(i,ws,dur):
+    S={"dur":dur}
+    if i==1:
+        T=[(0,"inf"),(when(ws,"Realmente"),"sci"),(when(ws,"Pero",15),"age"),(when(ws,"En"),"solved"),(when(ws,"Pero",30),"brain"),(when(ws,"cambiar"),"dec"),(when(ws,"Si",50),"eter"),(when(ws,"Quizás",55),"end")]
+        # edad: "que cumplimos" después de "Pero imaginemos"
+        T[2]=(when(ws,"imaginemos"),"age")
+    if i==2:
+        T=[(0,"q"),(when(ws,"hagamos"),"hand"),(when(ws,"En"),"libet"),(when(ws,"Esto"),"free"),(when(ws,"Entonces"),"pie")]
+        S["a"]=when(ws,"hagamos")-1.0;S["b"]=1.4
+    if i==3:
+        T=[(0,"quote"),(when(ws,"Nuestra"),"chips"),(when(ws,"De",20),"env"),(when(ws,"Entonces"),"end")]
+        S["chipt"]=[when(ws,"hablar"),when(ws,"cariño")-0.3,when(ws,"reaccionar"),when(ws,"decisiones")-.6]
+        S["t0c"]=0;S["envt"]=[when(ws,"padres"),when(ws,"amigos"),when(ws,"entorno",when(ws,"personalidad")-9) if False else when(ws,"relacionamos")]
+    T.sort(key=lambda x:x[0]);S["T"]=T
+    S["scene"]=lambda t:next((k,t0) for (t0,k) in reversed(T) if t>=t0) if t>=T[0][0] else (T[0][1],T[0][0])
+    return S
+def main(i):
+    ws=words(i);global CH;CH=chunks(ws)
+    cap=cv2.VideoCapture(f"{WORK}/cut{i}.mp4");n=int(cap.get(7));dur=n/30
+    S=setup(i,ws,dur)
+    # volumen para pulso del aro
+    a=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f"{WORK}/cut{i}.mp4","-ar","8000","-ac","1","-f","f32le","-"],capture_output=True).stdout,np.float32)
+    env=np.sqrt(np.convolve(a**2,np.ones(400)/400,"same"));env/=env.max()+1e-9
+    S["vol"]=lambda t:float(env[min(len(env)-1,int(t*8000))])**.5
+    sty={1:styleA,2:styleB,3:styleC}[i]
+    out=f"{WORK}/silent{i}.mp4"
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","540x960","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
+    prev=None
+    for fi in range(n):
+        ok,fr=cap.read()
+        if not ok:break
+        t=fi/30;img=sty(t,fr,ws,S).convert("RGBA");d=ImageDraw.Draw(img,"RGBA")
+        subs(d,ws,t,y=672 if i!=2 else 700,size=34)
+        k=S["scene"](t)[0]
+        if k!=prev:sfx(t,"pop" if i!=2 or fi>0 else "pop");prev=k
+        p.stdin.write(np.asarray(img.convert("RGB")).tobytes())
+    p.stdin.close();p.wait()
+    # sfx
+    fl=["-i",f"{WORK}/cut{i}.mp4","-i",out];flt="";mix="[0:a]";nn=0
+    for t,kd in EV:
+        if t<0.05:continue
+        src="sine=f=1100:d=0.09,afade=t=out:st=0.03:d=0.06,volume=0.5" if kd=="pop" else "anoisesrc=d=0.4:c=pink,highpass=f=600,afade=t=in:d=.2,afade=t=out:st=.2:d=.2,volume=.4"
+        fl+=["-f","lavfi","-i",src];nn+=1;flt+=f"[{nn+1}:a]adelay={int(t*1000)}|{int(t*1000)}[s{nn}];";mix+=f"[s{nn}]"
+    flt+=f"{mix}amix=inputs={nn+1}:normalize=0,alimiter=limit=0.9[a]"
+    final=f"/home/user/Videos-master/maquetas_master/maqueta_{i}_{ {1:'A_pantalla_dividida',2:'B_camara_circulo',3:'C_tipografia_cinetica'}[i]}.mp4"
+    subprocess.run(["ffmpeg","-v","error","-y"]+fl+["-filter_complex",flt,"-map","1:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","160k","-shortest",final],check=True)
+    print(final,round(dur,1),len(EV))
+if __name__=="__main__":
+    main(int(sys.argv[1]))
